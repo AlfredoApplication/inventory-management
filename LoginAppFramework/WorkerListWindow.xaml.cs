@@ -24,6 +24,7 @@ namespace LoginAppFramework
 
         private bool isDetailPanelOpen;
         private double? _preferredDetailPanelWidth;
+        private long _lastDataRevision = -1;
 
         public WorkerListWindow()
         {
@@ -59,6 +60,7 @@ namespace LoginAppFramework
                 }
 
                 _viewModel.Refresh();
+                _lastDataRevision = AppData.Revision;
 
                 if (_workerIdToSelectOnLoad.HasValue)
                     SelectWorkerById(_workerIdToSelectOnLoad.Value);
@@ -80,19 +82,35 @@ namespace LoginAppFramework
             }
         }
 
-        public Task RefreshForNavigationAsync()
+        public async Task RefreshForNavigationAsync()
         {
-            int? selectedWorkerId = _selectedWorker?.GetModel().Id;
+            if (_lastDataRevision == AppData.Revision)
+            {
+                ApplyRoleBasedPermissions();
+                return;
+            }
 
-            _viewModel.Refresh();
+            LoadingOverlay.Visibility = Visibility.Visible;
+            await Task.Delay(1);
 
-            if (selectedWorkerId.HasValue)
-                SelectWorkerById(selectedWorkerId.Value);
-            else
-                UpdateDetailView();
+            try
+            {
+                int? selectedWorkerId = _selectedWorker?.GetModel().Id;
 
-            ApplyRoleBasedPermissions();
-            return Task.CompletedTask;
+                _viewModel.Refresh();
+                _lastDataRevision = AppData.Revision;
+
+                if (selectedWorkerId.HasValue)
+                    SelectWorkerById(selectedWorkerId.Value);
+                else
+                    UpdateDetailView();
+
+                ApplyRoleBasedPermissions();
+            }
+            finally
+            {
+                LoadingOverlay.Visibility = Visibility.Collapsed;
+            }
         }
 
         private async void Manager_AssetDoubleClicked(object sender, Asset asset)
