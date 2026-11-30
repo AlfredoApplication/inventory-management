@@ -17,6 +17,7 @@ namespace LoginAppFramework
         private List<Asset> _dashboardAssets = new();
         private List<Worker> _allWorkers;
         private readonly DashboardViewModel _viewModel;
+        private long _lastDataRevision = -1;
 
         private enum DashboardPeriod
         {
@@ -48,7 +49,9 @@ namespace LoginAppFramework
             => await LoadDashboardDataAsync(showLoading: true);
 
         public Task RefreshForNavigationAsync()
-            => LoadDashboardDataAsync(showLoading: false);
+            => _lastDataRevision == AppData.Revision
+                ? Task.CompletedTask
+                : LoadDashboardDataAsync(showLoading: true);
 
         private async Task LoadDashboardDataAsync(bool showLoading)
         {
@@ -66,6 +69,7 @@ namespace LoginAppFramework
                     _allWorkers = AppData.GetWorkers();
                 });
 
+                _lastDataRevision = AppData.Revision;
                 AlertService.Refresh(_allAssets);
                 ApplyDashboardPeriod();
                 UpdateAlertSummary();
