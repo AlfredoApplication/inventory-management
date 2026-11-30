@@ -536,10 +536,188 @@ namespace LoginAppFramework
             }
         }
 
+        public static async Task<AuditHistoryPageData> GetAuditHistoryPageAsync(
+            AuditHistoryQuery query)
+        {
+            query ??= new AuditHistoryQuery();
+
+            int pageSize = Math.Clamp(query.PageSize, 1, 500);
+            int requestedPage = Math.Max(1, query.Page);
+
+            using var context =
+                new InventoryDbContext(SessionManager.CurrentUserConnectionString);
+
+            IQueryable<AuditHistoryRow> assetLogs =
+                context.AssetLogs
+                    .AsNoTracking()
+                    .Select(log => new AuditHistoryRow
+                    {
+                        IsAssignment = false,
+                        SourceId = log.Id,
+                        Timestamp = log.ChangeDate,
+                        Status = log.status,
+                        ChangedBy = log.ChangedBy,
+                        AssetId = null,
+                        AssetCode = log.VesaitinKodu,
+                        AssetName = log.VesaitinAdi,
+                        SerialNumber = log.ITAvadanliqlarininSeriyaNomresi,
+                        Category = log.Kateqoriya,
+                        AssignedWorker = log.TehkimOlunanEmekdas,
+                        Position = log.Vezifesi,
+                        Department = log.BolmeShobeDepartment,
+                        Location = log.YerleshmeYeri,
+                        Area = log.Erazi,
+                        ChangeDetails = log.ChangeDetails,
+                        AssignmentActionValue = null,
+                        FromWorkerName = null,
+                        ToWorkerName = null
+                    });
+
+            IQueryable<AuditHistoryRow> assignments =
+                context.AssignmentHistories
+                    .AsNoTracking()
+                    .Select(history => new AuditHistoryRow
+                    {
+                        IsAssignment = true,
+                        SourceId = history.Id,
+                        Timestamp = history.ChangeDate,
+                        Status = "Təhkimat",
+                        ChangedBy = history.ChangedBy,
+                        AssetId = history.AssetId,
+                        AssetCode = history.Asset.VesaitinKodu,
+                        AssetName = history.Asset.VesaitinAdi,
+                        SerialNumber = null,
+                        Category = null,
+                        AssignedWorker = null,
+                        Position = null,
+                        Department = null,
+                        Location = null,
+                        Area = null,
+                        ChangeDetails = null,
+                        AssignmentActionValue = (int?)history.Action,
+                        FromWorkerName = history.FromWorkerName,
+                        ToWorkerName = history.ToWorkerName
+                    });
+
+            IQueryable<AuditHistoryRow> rows =
+                assetLogs.Concat(assignments);
+
+            if (query.Date.HasValue)
+            {
+                DateTime start = query.Date.Value.Date;
+                DateTime end = start.AddDays(1);
+                rows = rows.Where(row =>
+                    row.Timestamp >= start &&
+                    row.Timestamp < end);
+            }
+
+            if (!string.IsNullOrWhiteSpace(query.Action) &&
+                !string.Equals(
+                    query.Action,
+                    "Bütün Əməliyyatlar",
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                string action = query.Action.Trim();
+
+                rows = string.Equals(
+                        action,
+                        "Təhkimat",
+                        StringComparison.OrdinalIgnoreCase)
+                    ? rows.Where(row => row.IsAssignment)
+                    : rows.Where(row =>
+                        !row.IsAssignment &&
+                        row.Status == action);
+            }
+
+            if (!string.IsNullOrWhiteSpace(query.SearchText))
+            {
+                string search = query.SearchText.Trim();
+
+                rows = rows.Where(row =>
+                    (row.AssetName != null &&
+                        row.AssetName.Contains(search)) ||
+                    (row.AssetCode != null &&
+                        row.AssetCode.Contains(search)) ||
+                    (row.SerialNumber != null &&
+                        row.SerialNumber.Contains(search)) ||
+                    (row.ChangedBy != null &&
+                        row.ChangedBy.Contains(search)) ||
+                    (row.ChangeDetails != null &&
+                        row.ChangeDetails.Contains(search)) ||
+                    (row.FromWorkerName != null &&
+                        row.FromWorkerName.Contains(search)) ||
+                    (row.ToWorkerName != null &&
+                        row.ToWorkerName.Contains(search)));
+            }
+
+            int totalCount = await rows.CountAsync();
+            int totalPages = Math.Max(
+                1,
+                (int)Math.Ceiling((double)totalCount / pageSize));
+
+            int page = Math.Min(requestedPage, totalPages);
+
+            var pageRows = await rows
+                .OrderByDescending(row => row.Timestamp)
+                .ThenByDescending(row => row.SourceId)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            var deletedCodes = pageRows
+                .Where(row =>
+                    !row.IsAssignment &&
+                    string.Equals(
+                        row.Status,
+                        "Silinən",
+                        StringComparison.OrdinalIgnoreCase) &&
+                    !string.IsNullOrWhiteSpace(row.AssetCode))
+                .Select(row => row.AssetCode)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            if (deletedCodes.Count > 0)
+            {
+                var existingCodes = await context.Assets
+                    .AsNoTracking()
+                    .Where(asset =>
+                        asset.VesaitinKodu != null &&
+                        deletedCodes.Contains(asset.VesaitinKodu))
+                    .Select(asset => asset.VesaitinKodu)
+                    .ToListAsync();
+
+                var existingSet = existingCodes
+                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+                foreach (var row in pageRows)
+                {
+                    row.CanRestore =
+                        !row.IsAssignment &&
+                        string.Equals(
+                            row.Status,
+                            "Silinən",
+                            StringComparison.OrdinalIgnoreCase) &&
+                        !string.IsNullOrWhiteSpace(row.AssetCode) &&
+                        !existingSet.Contains(row.AssetCode);
+                }
+            }
+
+            return new AuditHistoryPageData
+            {
+                TotalCount = totalCount,
+                Page = page,
+                PageSize = pageSize,
+                Rows = pageRows
+            };
+        }
+
         public static List<AssetLog> GetAssetLogs()
         {
             using var context = new InventoryDbContext(SessionManager.CurrentUserConnectionString);
-            return context.AssetLogs.OrderByDescending(log => log.ChangeDate).ToList();
+            return context.AssetLogs
+                .AsNoTracking()
+                .OrderByDescending(log => log.ChangeDate)
+                .ToList();
         }
 
         public static List<UnifiedHistoryEntry> GetUnifiedHistory()
