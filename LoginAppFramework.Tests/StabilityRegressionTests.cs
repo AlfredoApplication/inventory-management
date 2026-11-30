@@ -790,6 +790,7 @@ public class WpfXamlSmokeTests
                 {
                     new MainWindow(),
                     new DashboardWindow(),
+                    new ShellWindow(),
                     new AssetWindow(),
                     new WorkerListWindow(),
                     new HistoryLogWindow(),
@@ -846,7 +847,8 @@ public class WpfXamlSmokeTests
                 var controls = new object[]
                 {
                     new HighlightTextBlock(),
-                    new ConnectionStatusBannerControl()
+                    new ConnectionStatusBannerControl(),
+                    new DashboardPage()
                 };
 
                 foreach (var window in windows)
