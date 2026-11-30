@@ -55,7 +55,7 @@ Build the checked package on a Windows development machine or CI:
 
 Visual Studio can also publish using `PortableProfile` (Release, win-x64, self-contained, single-file). Do not distribute only the EXE from the ordinary build/bin folder or the old ClickOnce setup.
 
-Noto Sans and Noto Sans Symbols are embedded WPF resources, licensed under the SIL Open Font License 1.1; the license is included in the portable archive. Application icons are vector paths from the bundled MahApps icon library. The app uses per-monitor DPI awareness, while preserving Windows scaling and accessibility settings. Small screens may have a different arrangement or scroll area.
+Noto Sans and Noto Sans Symbols are embedded WPF resources, licensed under the SIL Open Font License 1.1; the license is included in the portable archive. Application icons are the original Material Design vector paths drawn directly by WPF, without depending on installed fonts or icon control templates. Icon source and licenses are included in the portable archive. The app uses per-monitor DPI awareness, while preserving Windows scaling and accessibility settings. Small screens may have a different arrangement or scroll area.
 
 ## Tests
 

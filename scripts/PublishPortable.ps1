@@ -34,6 +34,8 @@ try {
     if ($process.ExitCode -ne 0) { throw "Portable executable resource verification failed (exit code $($process.ExitCode))." }
 
     Copy-Item -LiteralPath (Join-Path $repo "LoginAppFramework\Fonts\OFL.txt") -Destination (Join-Path $stage "NotoSans-OFL.txt")
+    Copy-Item -LiteralPath (Join-Path $repo "LoginAppFramework\Icons\MaterialDesign-LICENSE.txt") -Destination $stage
+    Copy-Item -LiteralPath (Join-Path $repo "LoginAppFramework\Icons\MahApps-IconPacks-LICENSE.txt") -Destination $stage
     $instructions = @"
 Inventory Management - Windows x64
 Extract this archive and start LoginAppFramework.exe.

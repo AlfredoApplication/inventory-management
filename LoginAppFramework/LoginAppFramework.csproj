@@ -60,5 +60,7 @@
     <None Remove="Fonts\*.ttf" />
     <Resource Include="Fonts\*.ttf" />
     <None Update="Fonts\OFL.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" TargetPath="licenses\NotoSans-OFL.txt" />
+    <None Update="Icons\MaterialDesign-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" TargetPath="licenses\MaterialDesign-LICENSE.txt" />
+    <None Update="Icons\MahApps-IconPacks-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" TargetPath="licenses\MahApps-IconPacks-LICENSE.txt" />
   </ItemGroup>
 </Project>
