@@ -601,6 +601,7 @@ namespace LoginAppFramework
         {
             _viewModel.Refresh();
             InitializeColumnFilters();
+            _lastDataRevision = AppData.Revision;
 
             if (assetIdToSelect.HasValue)
             {
