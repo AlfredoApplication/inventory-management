@@ -58,7 +58,7 @@
                     <TextBlock x:Name="CountTextBlock" Grid.Column="0" Text="{Binding CountText}" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{StaticResource BodyTextBrush}" Margin="0,0,20,0"/>
 
                     <!-- THE FIX: Updated the style of the filter controls -->
-                    <TextBox x:Name="SearchBox" Grid.Column="1" Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Tag="Axtarış..." VerticalAlignment="Center"/>
+                    <TextBox x:Name="SearchBox" Grid.Column="1" Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Delay=250}" Tag="Axtarış..." VerticalAlignment="Center"/>
 
                     <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="20,0,0,0">
                         <ComboBox x:Name="ActionFilterComboBox" Width="200"
