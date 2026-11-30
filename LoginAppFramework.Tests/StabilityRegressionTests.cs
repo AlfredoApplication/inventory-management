@@ -786,6 +786,8 @@ public class WpfXamlSmokeTests
                     app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
                 }
 
+                PortableUiResources.Verify();
+
                 var windows = new List<Window>
                 {
                     new MainWindow(),

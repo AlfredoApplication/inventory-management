@@ -24,6 +24,25 @@ namespace LoginAppFramework
 
             DiagnosticService.Initialize();
 
+            if (Array.Exists(e.Args, argument =>
+                string.Equals(argument, "--verify-ui", StringComparison.OrdinalIgnoreCase)))
+            {
+                ShutdownMode = ShutdownMode.OnExplicitShutdown;
+                try
+                {
+                    PortableUiResources.Verify();
+                    Shutdown(0);
+                }
+                catch (Exception ex)
+                {
+                    DiagnosticService.Log("Portable UI", "Published resources verification failed.", ex);
+                    Shutdown(1);
+                }
+                return;
+            }
+
+            AdaptiveWindowSizing.Register();
+
             DispatcherUnhandledException +=
                 App_DispatcherUnhandledException;
 
@@ -32,6 +51,9 @@ namespace LoginAppFramework
 
             TaskScheduler.UnobservedTaskException +=
                 TaskScheduler_UnobservedTaskException;
+
+            MainWindow = new MainWindow();
+            MainWindow.Show();
         }
 
         protected override void OnExit(ExitEventArgs e)

@@ -8,7 +8,7 @@
         Title="Filtrlənmiş Vəsaitlər Hesabatı" Height="600" Width="950"
         WindowStartupLocation="CenterOwner"
         WindowStyle="ToolWindow"
-        Background="{StaticResource AppBackgroundBrush}" FontFamily="Segoe UI"
+        Background="{StaticResource AppBackgroundBrush}" FontFamily="{StaticResource AppFontFamily}"
         Loaded="Window_Loaded">
 
     <Window.Resources>

@@ -5,7 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:LoginAppFramework"
              mc:Ignorable="d" d:DesignHeight="700" d:DesignWidth="500"
-             FontFamily="Segoe UI" Background="{StaticResource PanelBackgroundBrush}">
+             FontFamily="{StaticResource AppFontFamily}" Background="{StaticResource PanelBackgroundBrush}">
     <Grid>
         <TextBlock x:Name="SelectAssetPrompt" Text="Məlumatları görmək üçün siyahıdan bir vəsait seçin." FontSize="18" Foreground="{StaticResource SubtleTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Visibility="Visible"/>
         <DockPanel x:Name="DetailViewPanel" Margin="20" Visibility="Collapsed">

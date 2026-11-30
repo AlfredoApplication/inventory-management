@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Excel İşçilərinin Uyğunlaşdırılması" Height="600" Width="800"
         WindowStartupLocation="CenterOwner" WindowStyle="ToolWindow"
-        Background="{StaticResource AppBackgroundBrush}" FontFamily="Segoe UI">
+        Background="{StaticResource AppBackgroundBrush}" FontFamily="{StaticResource AppFontFamily}">
     <Border Style="{StaticResource SurfaceCardStyle}" Margin="15" Padding="18">
         <Grid>
         <Grid.RowDefinitions>

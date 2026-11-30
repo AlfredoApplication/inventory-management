@@ -9,7 +9,7 @@
         Height="Auto" Width="650" SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
         WindowStyle="ToolWindow"
-        Background="{StaticResource AppBackgroundBrush}" FontFamily="Segoe UI">
+        Background="{StaticResource AppBackgroundBrush}" FontFamily="{StaticResource AppFontFamily}">
     <Window.Resources>
         <Style TargetType="TextBlock" x:Key="DetailLabel">
             <Setter Property="FontWeight" Value="SemiBold"/>

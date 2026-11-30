@@ -197,7 +197,7 @@
                                                 Cursor="Hand"
                                                 ToolTip="Departament üzrə vəsaitləri görmək üçün sütuna klikləyin.">
                                 <lvc:CartesianChart.AxisY>
-                                    <lvc:Axis Labels="{Binding DepartmentsLabels, Mode=OneWay}" Margin="0,0,15,0" 
+                                    <lvc:Axis FontFamily="{StaticResource AppFontFamily}" Labels="{Binding DepartmentsLabels, Mode=OneWay}" Margin="0,0,15,0" 
                                               FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource BodyTextBrush}">
                                         <lvc:Axis.Separator>
                                             <lvc:Separator IsEnabled="False" Step="1" />
@@ -205,7 +205,7 @@
                                     </lvc:Axis>
                                 </lvc:CartesianChart.AxisY>
                                 <lvc:CartesianChart.AxisX>
-                                    <lvc:Axis Title="Sayı" LabelFormatter="{Binding Value, StringFormat={}{0:N0}}" Margin="0,5,0,0"
+                                    <lvc:Axis FontFamily="{StaticResource AppFontFamily}" Title="Sayı" LabelFormatter="{Binding Value, StringFormat={}{0:N0}}" Margin="0,5,0,0"
                                               FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource BodyTextBrush}"/>
                                 </lvc:CartesianChart.AxisX>
                             </lvc:CartesianChart>
@@ -281,7 +281,7 @@
                                                     Cursor="Hand"
                                                     ToolTip="Vəsait üzrə detalları görmək üçün sütuna klikləyin.">
                                     <lvc:CartesianChart.AxisX>
-                                        <lvc:Axis Labels="{Binding TopAssetsLabels, Mode=OneWay}" 
+                                        <lvc:Axis FontFamily="{StaticResource AppFontFamily}" Labels="{Binding TopAssetsLabels, Mode=OneWay}" 
                                                   ShowLabels="True" 
                                                   LabelsRotation="0"
                                                   FontWeight="SemiBold"
@@ -293,13 +293,13 @@
                                         </lvc:Axis>
                                     </lvc:CartesianChart.AxisX>
                                     <lvc:CartesianChart.AxisY>
-                                        <lvc:Axis Title="Sayı" 
+                                        <lvc:Axis FontFamily="{StaticResource AppFontFamily}" Title="Sayı" 
                                                   MinValue="0"
                                                   FontSize="12"
                                                   FontWeight="SemiBold"
                                                   Foreground="#666"
                                                   Margin="0,0,10,0"/>
-                                        <lvc:Axis Title="Ortalama Qiymət" 
+                                        <lvc:Axis FontFamily="{StaticResource AppFontFamily}" Title="Ortalama Qiymət" 
                                                   Position="RightTop" 
                                                   LabelFormatter="{Binding Value, StringFormat=C0, ConverterCulture=az-AZ}" 
                                                   MinValue="0"

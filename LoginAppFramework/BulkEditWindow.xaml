@@ -10,7 +10,7 @@
         WindowStartupLocation="CenterOwner"
         ResizeMode="CanResizeWithGrip"
         Background="{StaticResource AppBackgroundBrush}"
-        FontFamily="Segoe UI">
+        FontFamily="{StaticResource AppFontFamily}">
     <Window.Resources>
         <local:InvertedBooleanConverter x:Key="InvertedBooleanConverter"/>
     </Window.Resources>

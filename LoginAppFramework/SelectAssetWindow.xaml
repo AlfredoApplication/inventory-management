@@ -5,7 +5,7 @@
         Title="Mövcud Vəsaiti Seçin" 
         Height="600" Width="750"
         WindowStartupLocation="CenterOwner" 
-        Background="{StaticResource AppBackgroundBrush}" FontFamily="Segoe UI">
+        Background="{StaticResource AppBackgroundBrush}" FontFamily="{StaticResource AppFontFamily}">
     <Window.Resources>
         <Style TargetType="{x:Type ListViewItem}" BasedOn="{StaticResource {x:Type ListViewItem}}">
             <Style.Triggers>

@@ -4,8 +4,9 @@
         Title="Daxil Ol" Height="Auto" Width="460" SizeToContent="Height"
         WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
         Loaded="Window_Loaded"
-        FontFamily="Segoe UI"
+        FontFamily="{StaticResource AppFontFamily}"
         Background="{StaticResource AppBackgroundBrush}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
     <Border Background="{StaticResource PanelBackgroundBrush}" Padding="42,36" Width="410" VerticalAlignment="Center" HorizontalAlignment="Center" CornerRadius="16">
         <Border.Effect>
             <DropShadowEffect ShadowDepth="0" Color="{StaticResource ShadowColor}" Opacity="0.08" BlurRadius="28"/>
@@ -39,4 +40,5 @@
             </StackPanel>
         </StackPanel>
     </Border>
+    </ScrollViewer>
 </Window>

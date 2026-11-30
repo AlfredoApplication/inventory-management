@@ -43,6 +43,20 @@ dotnet restore LoginAppFramework.sln
 dotnet build LoginAppFramework.sln --configuration Release --no-restore
 ```
 
+## Portable distribution (recommended)
+
+For Windows 10/11 x64 users, share the generated `InventoryManagement-win-x64-portable.zip`. Extract it and run `LoginAppFramework.exe`. No separate .NET Desktop Runtime, icon package, font installation, administrator rights or internet download is required to start the application. The database connection and application login still need to be configured. The first run may unpack bundled libraries into the current user's temporary directory.
+
+Build the checked package on a Windows development machine or CI:
+
+```powershell
+.\scripts\PublishPortable.ps1
+```
+
+Visual Studio can also publish using `PortableProfile` (Release, win-x64, self-contained, single-file). Do not distribute only the EXE from the ordinary build/bin folder or the old ClickOnce setup.
+
+Noto Sans and Noto Sans Symbols are embedded WPF resources, licensed under the SIL Open Font License 1.1; the license is included in the portable archive. Application icons are vector paths from the bundled MahApps icon library. The app uses per-monitor DPI awareness, while preserving Windows scaling and accessibility settings. Small screens may have a different arrangement or scroll area.
+
 ## Tests
 
 ```powershell
