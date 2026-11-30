@@ -108,16 +108,19 @@ namespace LoginAppFramework
             if (allAssets == null || allWorkers == null)
                 return;
 
-            LoadKpiData(allAssets, allWorkers);
-            LoadCategoryPieChartData(allAssets);
-            LoadTopAssetsChart(allAssets);
-            LoadDepartmentsChart(allAssets);
+            var activeAssets = allAssets
+                .Where(asset => asset.Status != "Arxivdə")
+                .ToList();
+
+            LoadKpiData(activeAssets, allWorkers);
+            LoadCategoryPieChartData(activeAssets);
+            LoadTopAssetsChart(activeAssets);
+            LoadDepartmentsChart(activeAssets);
             OnPropertyChanged(null);
         }
 
-        private void LoadKpiData(List<Asset> allAssets, List<Worker> allWorkers)
+        private void LoadKpiData(List<Asset> activeAssets, List<Worker> allWorkers)
         {
-            var activeAssets = allAssets.Where(a => a.Status != "Arxivdə").ToList();
             TotalAssets = activeAssets.Count;
 
             var culture = new CultureInfo("az-AZ");
@@ -221,9 +224,8 @@ namespace LoginAppFramework
             TotalPurchaseCost = (totalTangibleCost + totalIntangibleCost).ToString("C0", culture);
         }
 
-        private void LoadCategoryPieChartData(List<Asset> allAssets)
+        private void LoadCategoryPieChartData(List<Asset> activeAssets)
         {
-            var activeAssets = allAssets.Where(a => a.Status != "Arxivdə").ToList();
             CategorySeries.Clear();
             LegendItems.Clear();
             var categoryTree = AppData.GetHierarchicalCategories();
@@ -277,9 +279,8 @@ namespace LoginAppFramework
             }
         }
 
-        private void LoadTopAssetsChart(List<Asset> allAssets)
+        private void LoadTopAssetsChart(List<Asset> activeAssets)
         {
-            var activeAssets = allAssets.Where(a => a.Status != "Arxivdə").ToList();
             TopAssetsSeries.Clear();
             var topAssets = activeAssets.GroupBy(a => a.VesaitinAdi)
                 .Select(g => new TopAssetDataPoint { Name = g.Key, Count = g.Count(), AvgCost = g.Average(a => a.PurchaseCost) })
@@ -321,9 +322,8 @@ namespace LoginAppFramework
             };
         }
 
-        private void LoadDepartmentsChart(List<Asset> allAssets)
+        private void LoadDepartmentsChart(List<Asset> activeAssets)
         {
-            var activeAssets = allAssets.Where(a => a.Status != "Arxivdə").ToList();
             DepartmentsSeries.Clear();
             var departmentGroups = activeAssets.Where(a => !string.IsNullOrEmpty(a.Department))
                 .GroupBy(a => a.Department)
