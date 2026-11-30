@@ -17,6 +17,7 @@ namespace LoginAppFramework
         private List<Asset> _allAssets;
         private GridViewColumnHeader _lastHeaderClicked;
         private ListSortDirection _lastDirection = ListSortDirection.Ascending;
+        private long _lastDataRevision = -1;
 
         public LifecycleReportWindow()
         {
@@ -34,6 +35,7 @@ namespace LoginAppFramework
             try
             {
                 _allAssets = await Task.Run(() => AppData.GetAssets());
+                _lastDataRevision = AppData.Revision;
                 ApplyFilters();
             }
             catch (Exception ex)
@@ -51,8 +53,21 @@ namespace LoginAppFramework
 
         public async Task RefreshForNavigationAsync()
         {
-            _allAssets = await Task.Run(() => AppData.GetAssets());
-            ApplyFilters();
+            if (_lastDataRevision == AppData.Revision)
+                return;
+
+            LoadingOverlay.Visibility = Visibility.Visible;
+
+            try
+            {
+                _allAssets = await Task.Run(() => AppData.GetAssets());
+                _lastDataRevision = AppData.Revision;
+                ApplyFilters();
+            }
+            finally
+            {
+                LoadingOverlay.Visibility = Visibility.Collapsed;
+            }
         }
 
         private void ApplyFilters()
