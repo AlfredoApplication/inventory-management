@@ -126,8 +126,10 @@ namespace LoginAppFramework
 
         private void DetailControl_PanelClosed(object sender, EventArgs e)
         {
-            AssetsDataGrid.SelectedItem = null;
-            if (isDetailPanelOpen) CloseDetailPanel();
+            AssetsDataGrid.SelectedItems.Clear();
+            _selectionTimer.Stop();
+            _selectedAssetVM = null;
+            CloseDetailPanel();
         }
 
         private void GenerateBarcodesButton_Click(object sender, RoutedEventArgs e)
@@ -387,8 +389,9 @@ namespace LoginAppFramework
                 this,
                 "Silinənlərə Göndər",
                 $"İşarələnmiş {checkedAssets.Count} vəsait Silinənlər bölməsinə göndəriləcək və 30 gün ərzində bərpa edilə biləcək.",
-                "Silinənlərə göndər",
-                "Ləğv et");
+                "Bəli, sil",
+                "Ləğv et",
+                destructive: true);
 
             if (!result)
                 return;
@@ -597,6 +600,9 @@ namespace LoginAppFramework
 
         private bool isDetailPanelOpen = false;
         private double? _preferredDetailPanelWidth;
+        private DetailPaneTransition _detailTransition;
+        private DetailPaneTransition DetailTransition => _detailTransition ??=
+            new DetailPaneTransition(DetailPanelContainer, DetailPanelSplitter);
 
         private void RefreshDataAndSelection(int? assetIdToSelect = null)
         {
@@ -642,14 +648,21 @@ namespace LoginAppFramework
 
         private void DetailControl_DeleteAsset(object _, AssetCheckableViewModel assetVMToDelete)
         {
-            var asset = assetVMToDelete.Asset;
+            var asset = assetVMToDelete?.Asset;
+            if (asset == null) return;
+            if (!SessionManager.CanDelete())
+            {
+                DialogService.Warning(this, "Giriş qadağandır", "Bu əməliyyat üçün icazəniz yoxdur.");
+                return;
+            }
 
             bool confirm = DialogService.Confirm(
                 this,
-                "Silinənlərə Göndər",
-                $"'{asset.VesaitinAdi}' adlı vəsait Silinənlər bölməsinə göndəriləcək. 30 gün ərzində onu bərpa edə bilərsiniz.",
-                "Silinənlərə göndər",
-                "Ləğv et");
+                "Vəsaiti silmək istəyirsiniz?",
+                $"“{asset.VesaitinAdi}” ({asset.VesaitinKodu}) vəsaiti Silinənlər bölməsinə göndəriləcək.\n\n30 gün ərzində bərpa etmək mümkündür. Davam etmək istəyirsiniz?",
+                "Bəli, sil",
+                "Ləğv et",
+                destructive: true);
 
             if (!confirm)
                 return;
@@ -996,6 +1009,10 @@ namespace LoginAppFramework
             if (Keyboard.FocusedElement is TextBoxBase)
                 return;
 
+            if (Keyboard.FocusedElement is ButtonBase &&
+                (e.Key == Key.Enter || e.Key == Key.Space || e.Key == Key.Delete))
+                return;
+
             var selected =
                 AssetsDataGrid.SelectedItem as AssetCheckableViewModel;
 
@@ -1227,10 +1244,9 @@ namespace LoginAppFramework
         #region Menu Handlers
         private void OpenDetailPanel()
         {
-            DetailPanelContainer.Width = GetPreferredDetailPanelWidth();
-            DetailPanelContainer.Visibility = Visibility.Visible;
-            DetailPanelSplitter.Visibility = Visibility.Visible;
+            if (isDetailPanelOpen) return;
             isDetailPanelOpen = true;
+            DetailTransition.Open(GetPreferredDetailPanelWidth());
         }
 
         private double GetPreferredDetailPanelWidth()
@@ -1273,7 +1289,7 @@ namespace LoginAppFramework
             double next = ClampDetailPanelWidth(
                 DetailPanelContainer.Width - e.HorizontalChange);
 
-            DetailPanelContainer.Width = next;
+            DetailTransition.Resize(next);
             _preferredDetailPanelWidth = next;
             e.Handled = true;
         }
@@ -1290,16 +1306,15 @@ namespace LoginAppFramework
 
         private void DetailLayout_SizeChanged(object sender, SizeChangedEventArgs e)
         {
-            if (isDetailPanelOpen)
-                DetailPanelContainer.Width = GetPreferredDetailPanelWidth();
+            if (isDetailPanelOpen && e.WidthChanged)
+                DetailTransition.Resize(GetPreferredDetailPanelWidth());
         }
 
         private void CloseDetailPanel()
         {
+            if (!isDetailPanelOpen) return;
             isDetailPanelOpen = false;
-            DetailPanelContainer.Visibility = Visibility.Collapsed;
-            DetailPanelSplitter.Visibility = Visibility.Collapsed;
-            DetailPanelContainer.Width = 0;
+            DetailTransition.Close();
         }
 
         private T FindParent<T>(DependencyObject child) where T : DependencyObject
@@ -1380,7 +1395,7 @@ namespace LoginAppFramework
 
             // Disable editing buttons for read-only users
             AddAssetButton.IsEnabled = canEdit;
-            BulkDeleteButton.IsEnabled = canEdit;
+            BulkDeleteButton.IsEnabled = SessionManager.CanDelete();
             BulkEditButton.IsEnabled = canEdit;
             BulkAssignButton.IsEnabled = canEdit;
             ImportButton.IsEnabled = canEdit;

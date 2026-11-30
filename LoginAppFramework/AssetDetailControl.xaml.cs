@@ -167,7 +167,7 @@ namespace LoginAppFramework
             bool canEdit = !_isReadOnlyMode;
 
             EditAssetButton.IsEnabled = canEdit;
-            DeleteAssetButton.IsEnabled = canEdit;
+            DeleteAssetButton.IsEnabled = canEdit && SessionManager.CanDelete();
             AssignButton.IsEnabled = canEdit;
             ReassignButton.IsEnabled = canEdit;
             UnassignButton.IsEnabled = canEdit;
@@ -310,7 +310,7 @@ namespace LoginAppFramework
 
         private void DeleteAssetButton_Click(object sender, RoutedEventArgs e)
         {
-            if (_isReadOnlyMode)
+            if (_isReadOnlyMode || !SessionManager.CanDelete())
             {
                 DialogService.Warning(
                     Window.GetWindow(this),

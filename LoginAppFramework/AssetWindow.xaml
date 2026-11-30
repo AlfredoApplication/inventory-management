@@ -375,12 +375,9 @@
                             ClipToBounds="True"
                         HorizontalAlignment="Stretch"
                         Width="0"
-                        Background="{StaticResource GlassBackgroundBrush}"
+                        Background="{StaticResource PanelBackgroundBrush}"
                         BorderThickness="1,0,0,0"
                         BorderBrush="{StaticResource GlassBorderBrush}">
-                    <Border.Effect>
-                        <DropShadowEffect ShadowDepth="0" BlurRadius="20" Opacity="0.1" Direction="-90"/>
-                    </Border.Effect>
                     <local:AssetDetailControl x:Name="AssetDetailControl" />
                 </Border>
                 </Grid>

@@ -10,10 +10,10 @@
         <Style x:Key="DetailTabStyle" TargetType="{x:Type TabItem}">
             <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
             <Setter Property="FontStyle" Value="Normal"/>
-            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{StaticResource SubtleTextBrush}"/>
-            <Setter Property="Padding" Value="9,9"/>
+            <Setter Property="Padding" Value="12,8"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -71,20 +71,41 @@
     <Grid>
         <TextBlock x:Name="SelectAssetPrompt" Text="Məlumatları görmək üçün siyahıdan bir vəsait seçin." FontSize="18" Foreground="{StaticResource SubtleTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Visibility="Visible"/>
         <DockPanel x:Name="DetailViewPanel" Margin="14" Visibility="Collapsed">
-            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,15">
-                <Button x:Name="EditAssetButton" Content="Vəsaiti Dəyiş" Click="EditAssetButton_Click"/>
-                <Button x:Name="DeleteAssetButton" Content="Sil" Click="DeleteAssetButton_Click" Style="{StaticResource DangerActionButton}" Margin="10,0,0,0" ToolTip="Bu vəsait qeydini həmişəlik silin."/>
-                <Button x:Name="CloseDetailPanelButton"
-        Click="CloseDetailPanelButton_Click"
-        ToolTip="Detallı Görünüşü Bağla"
-        Background="Transparent"
-        BorderThickness="0"
-        Foreground="{StaticResource BodyTextBrush}"
-        Width="32"
-        Height="32"
-        Margin="10,-5,-10,-5">
-    <local:AppIcon Icon="Close" Size="17"/>
-</Button>
+            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock Text="Vəsait detalları" Style="{StaticResource SectionTitleTextStyle}"/>
+                        <TextBlock Text="Məlumat və əməliyyatlar" Style="{StaticResource PageSubtitleTextStyle}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <Button x:Name="CloseDetailPanelButton"
+                            Grid.Column="1"
+                            Style="{StaticResource DetailPaneCloseButtonStyle}"
+                            Click="CloseDetailPanelButton_Click"
+                            ToolTip="Detalları bağla (Esc)"
+                            AutomationProperties.Name="Detalları bağla"/>
+                </Grid>
+                <WrapPanel>
+                    <Button x:Name="EditAssetButton" Click="EditAssetButton_Click"
+                            Style="{StaticResource PrimaryActionButton}" Margin="0,0,8,6">
+                        <StackPanel Orientation="Horizontal">
+                            <local:AppIcon Icon="Edit" Size="15" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,0,7,0"/>
+                            <TextBlock Text="Redaktə et"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="DeleteAssetButton" Click="DeleteAssetButton_Click"
+                            Style="{StaticResource DangerActionButton}" Margin="0,0,0,6"
+                            ToolTip="Təsdiqdən sonra Silinənlər bölməsinə göndər"
+                            AutomationProperties.Name="Vəsaiti sil">
+                        <StackPanel Orientation="Horizontal">
+                            <local:AppIcon Icon="Delete" Size="15" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,0,7,0"/>
+                            <TextBlock Text="Sil"/>
+                        </StackPanel>
+                    </Button>
+                </WrapPanel>
             </StackPanel>
             <TabControl Style="{StaticResource DetailTabsStyle}">
                 <TabItem Header="Məlumatlar">

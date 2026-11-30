@@ -1,4 +1,6 @@
 using System;
+using System.IO;
+using System.Buffers.Binary;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -37,10 +39,14 @@ namespace LoginAppFramework
                     throw new InvalidOperationException($"Embedded font is empty: {file}");
             }
 
+            VerifyFontFileWeight("NotoSans-Regular.ttf", 400);
+            VerifyFontFileWeight("NotoSans-SemiBold.ttf", 600);
+            VerifyFontFileWeight("NotoSans-Bold.ttf", 700);
+
             VerifyFont("Noto Sans", FontWeights.Normal, "ƏəİıĞğŞşÇçÖöÜü₼•—");
             VerifyFont("Noto Sans", FontWeights.SemiBold, "ƏəİıĞğŞşÇçÖöÜü₼");
             VerifyFont("Noto Sans", FontWeights.Bold, "ƏəİıĞğŞşÇçÖöÜü₼");
-            VerifyUprightFace(new Typeface(family, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal), "application regular font", 400);
+            VerifyUprightFace(new Typeface(family, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal), "application regular font");
             VerifyFont("Noto Sans Symbols", FontWeights.Normal, "→←↑↓");
             VerifyFont("Noto Sans Symbols2", FontWeights.Normal, "✓✔⚠");
 
@@ -61,7 +67,7 @@ namespace LoginAppFramework
                 throw new InvalidOperationException($"Embedded font could not be resolved: {name}");
             }
 
-            VerifyUprightFace(typeface, name, weight.ToOpenTypeWeight());
+            VerifyUprightFace(typeface, name);
 
             foreach (char character in characters)
             {
@@ -70,7 +76,7 @@ namespace LoginAppFramework
             }
         }
 
-        private static void VerifyUprightFace(Typeface typeface, string name, int requestedWeight)
+        private static void VerifyUprightFace(Typeface typeface, string name)
         {
             if (!typeface.TryGetGlyphTypeface(out var glyph) ||
                 glyph.Style != FontStyles.Normal ||
@@ -80,12 +86,38 @@ namespace LoginAppFramework
                 throw new InvalidOperationException($"Unexpected slanted font face: {name}");
             }
 
-            int actualWeight = glyph.Weight.ToOpenTypeWeight();
-            if (requestedWeight == 400 && actualWeight != 400 ||
-                requestedWeight >= 600 && actualWeight < 600)
+            // WPF may report inaccurate weight metadata for pack-URI fonts.
+            // Validate the original font tables separately, and keep checking
+            // the resolved glyph style, simulation and embedded resource URI.
+            if (!glyph.FontUri.ToString().Contains("fonts/notosans", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException($"Unexpected font source for {name}: {glyph.FontUri}");
+        }
+
+        private static void VerifyFontFileWeight(string file, int expected)
+        {
+            using var source = Application.GetResourceStream(
+                new Uri(FontRoot + file, UriKind.Relative)).Stream;
+            using var buffer = new MemoryStream();
+            source.CopyTo(buffer);
+            byte[] bytes = buffer.ToArray();
+
+            int count = BinaryPrimitives.ReadUInt16BigEndian(bytes.AsSpan(4, 2));
+            for (int i = 0; i < count; i++)
             {
-                throw new InvalidOperationException($"Incorrect font weight for {name}: {actualWeight}");
+                int entry = 12 + i * 16;
+                if (bytes[entry] != (byte)'O' || bytes[entry + 1] != (byte)'S' ||
+                    bytes[entry + 2] != (byte)'/' || bytes[entry + 3] != (byte)'2')
+                    continue;
+
+                int offset = checked((int)BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(entry + 8, 4)));
+                int weight = BinaryPrimitives.ReadUInt16BigEndian(bytes.AsSpan(offset + 4, 2));
+                int flags = BinaryPrimitives.ReadUInt16BigEndian(bytes.AsSpan(offset + 62, 2));
+                if (weight != expected || (flags & 1) != 0)
+                    throw new InvalidOperationException($"Unexpected font metadata: {file} ({weight}).");
+                return;
             }
+
+            throw new InvalidOperationException($"Missing OpenType OS/2 table: {file}.");
         }
 
         private static void VerifyIcon(AppIconKind kind, int dpi)

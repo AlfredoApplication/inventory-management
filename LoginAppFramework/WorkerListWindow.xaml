@@ -237,9 +237,6 @@
                             Background="{StaticResource PanelBackgroundBrush}"
                             BorderThickness="1,0,0,0"
                             BorderBrush="{StaticResource ControlBorderBrush}">
-                        <Border.Effect>
-                            <DropShadowEffect ShadowDepth="0" BlurRadius="20" Opacity="0.1" Direction="-90"/>
-                        </Border.Effect>
                         <local:WorkerAssetManager x:Name="WorkerAssetManager" AssetAssignmentChanged="AssetManager_AssetAssignmentChanged" OnEditWorker="Manager_EditWorker" OnDeleteWorker="Manager_DeleteWorker" OnDetailPanelClosed="DetailControl_PanelClosed"/>
                     </Border>
                 </Grid>

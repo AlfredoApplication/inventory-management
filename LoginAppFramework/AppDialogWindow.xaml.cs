@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Input;
 
 namespace LoginAppFramework
 {
@@ -57,7 +58,20 @@ namespace LoginAppFramework
             ApplyType(type);
 
             if (destructive)
+            {
                 PrimaryButton.Style = (Style)FindResource("DangerActionButton");
+
+                // Enter and Escape must cancel a destructive confirmation unless
+                // the user intentionally focuses/clicks the destructive button.
+                if (showCancel)
+                {
+                    PrimaryButton.IsDefault = false;
+                    var safeButton = showTertiary ? TertiaryButton : SecondaryButton;
+                    safeButton.IsDefault = true;
+                    FocusManager.SetFocusedElement(this, safeButton);
+                    Loaded += (_, _) => safeButton.Focus();
+                }
+            }
         }
 
         private void ApplyType(AppDialogType type)

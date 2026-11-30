@@ -19,19 +19,19 @@
             </Grid.RowDefinitions>
 
             <DockPanel Grid.Row="0">
-                <Button x:Name="CloseDetailPanelButton"
-                        DockPanel.Dock="Top"
-                        HorizontalAlignment="Right"
-                        Click="CloseDetailPanelButton_Click"
-                        ToolTip="Detallı Görünüşü Bağla"
-                        Background="Transparent"
-                        BorderThickness="0"
-                        Foreground="{StaticResource BodyTextBrush}"
-                        Width="32"
-                        Height="32"
-                        Margin="0,-10,-10,-5">
-                    <local:AppIcon Icon="Close" Size="17"/>
-                </Button>
+                <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="İşçi detalları" Style="{StaticResource SectionTitleTextStyle}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                    <Button x:Name="CloseDetailPanelButton"
+                            Grid.Column="1"
+                            Style="{StaticResource DetailPaneCloseButtonStyle}"
+                            Click="CloseDetailPanelButton_Click"
+                            ToolTip="Detalları bağla (Esc)"
+                            AutomationProperties.Name="Detalları bağla"/>
+                </Grid>
 
                 <Border DockPanel.Dock="Top" BorderBrush="{StaticResource ControlBorderBrush}" BorderThickness="0,0,0,1" Padding="0,0,0,15" Margin="0,0,0,15">
                     <Grid>
@@ -114,17 +114,17 @@
 
             <WrapPanel Grid.Row="1" HorizontalAlignment="Right" Margin="0,15,0,0">
                 <Button x:Name="EditWorkerButton"
-                        Content="İşçini Redaktə et"
+                        Content="Redaktə et"
                         Click="EditWorkerButton_Click"
                         Style="{StaticResource PrimaryActionButton}"
-                        Margin="0,0,10,0"/>
+                        Margin="0,0,8,6"/>
                 <Button x:Name="DeleteWorkerButton"
-                        Content="İşçini Sil"
+                        Content="İşçini sil"
                         Click="DeleteWorkerButton_Click"
                         Style="{StaticResource DangerActionButton}"
-                        Margin="0,0,10,0"/>
+                        Margin="0,0,8,6"/>
                 <Button x:Name="AssignNewAssetButton"
-                        Content="Bu İşçiyə Yeni Vəsait Təhkim et..."
+                        Content="Vəsait təhkim et"
                         Click="AssignNewAssetButton_Click"
                         Style="{StaticResource PrimaryActionButton}"/>
             </WrapPanel>

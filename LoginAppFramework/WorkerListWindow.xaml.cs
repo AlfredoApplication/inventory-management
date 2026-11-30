@@ -23,6 +23,9 @@ namespace LoginAppFramework
 
         private bool isDetailPanelOpen;
         private double? _preferredDetailPanelWidth;
+        private DetailPaneTransition _detailTransition;
+        private DetailPaneTransition DetailTransition => _detailTransition ??=
+            new DetailPaneTransition(DetailPanelContainer, DetailPanelSplitter);
         private long _lastDataRevision = -1;
 
         public WorkerListWindow()
@@ -120,14 +123,19 @@ namespace LoginAppFramework
         }
 
         private void DetailControl_PanelClosed(object sender, EventArgs e)
-            => WorkersDataGrid.SelectedItem = null;
+        {
+            WorkersDataGrid.SelectedItems.Clear();
+            _selectionTimer.Stop();
+            _viewModel.SetSelectedCount(0);
+            _selectedWorker = null;
+            CloseDetailPanel();
+        }
 
         private void OpenDetailPanel()
         {
-            DetailPanelContainer.Width = GetPreferredDetailPanelWidth();
-            DetailPanelContainer.Visibility = Visibility.Visible;
-            DetailPanelSplitter.Visibility = Visibility.Visible;
+            if (isDetailPanelOpen) return;
             isDetailPanelOpen = true;
+            DetailTransition.Open(GetPreferredDetailPanelWidth());
         }
 
         private double GetPreferredDetailPanelWidth()
@@ -170,7 +178,7 @@ namespace LoginAppFramework
             double next = ClampDetailPanelWidth(
                 DetailPanelContainer.Width - e.HorizontalChange);
 
-            DetailPanelContainer.Width = next;
+            DetailTransition.Resize(next);
             _preferredDetailPanelWidth = next;
             e.Handled = true;
         }
@@ -187,16 +195,15 @@ namespace LoginAppFramework
 
         private void DetailLayout_SizeChanged(object sender, SizeChangedEventArgs e)
         {
-            if (isDetailPanelOpen)
-                DetailPanelContainer.Width = GetPreferredDetailPanelWidth();
+            if (isDetailPanelOpen && e.WidthChanged)
+                DetailTransition.Resize(GetPreferredDetailPanelWidth());
         }
 
         private void CloseDetailPanel()
         {
+            if (!isDetailPanelOpen) return;
             isDetailPanelOpen = false;
-            DetailPanelContainer.Visibility = Visibility.Collapsed;
-            DetailPanelSplitter.Visibility = Visibility.Collapsed;
-            DetailPanelContainer.Width = 0;
+            DetailTransition.Close();
         }
 
         private async void SyncWorkersButton_Click(object sender, RoutedEventArgs e)
@@ -306,7 +313,7 @@ namespace LoginAppFramework
             {
                 var newlySelectedWorker = WorkersDataGrid.SelectedItem as WorkerViewModel;
 
-                if (_selectedWorker != newlySelectedWorker)
+                if (_selectedWorker != newlySelectedWorker || !isDetailPanelOpen)
                 {
                     _selectedWorker = newlySelectedWorker;
                     UpdateDetailView();
@@ -480,6 +487,11 @@ namespace LoginAppFramework
         private void Manager_DeleteWorker(object sender, Worker worker)
         {
             if (worker == null) return;
+            if (!SessionManager.CanDelete())
+            {
+                DialogService.Warning(this, "Giriş qadağandır", "Bu əməliyyat üçün icazəniz yoxdur.");
+                return;
+            }
 
             bool result = DialogService.Confirm(
                 this,
@@ -793,6 +805,10 @@ namespace LoginAppFramework
             }
 
             if (Keyboard.FocusedElement is TextBoxBase)
+                return;
+
+            if (Keyboard.FocusedElement is ButtonBase &&
+                (e.Key == Key.Enter || e.Key == Key.Space || e.Key == Key.Delete))
                 return;
 
             var selected =

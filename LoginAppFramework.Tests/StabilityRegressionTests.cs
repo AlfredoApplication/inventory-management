@@ -787,6 +787,8 @@ public class WpfXamlSmokeTests
                 }
 
                 PortableUiResources.Verify();
+                VerifySafeDestructiveDialog();
+                VerifyDetailTransition();
 
                 var windows = new List<Window>
                 {
@@ -881,6 +883,55 @@ public class WpfXamlSmokeTests
         Assert.Null(captured);
     }
 
+    private static void VerifySafeDestructiveDialog()
+    {
+        var dialog = new AppDialogWindow(null, "Delete", "Confirm", AppDialogType.Warning,
+            true, "Bəli, sil", "Ləğv et", true);
+        var primary = (System.Windows.Controls.Button)dialog.FindName("PrimaryButton");
+        var cancel = (System.Windows.Controls.Button)dialog.FindName("SecondaryButton");
+        Assert.False(primary.IsDefault);
+        Assert.True(cancel.IsDefault);
+        Assert.True(cancel.IsCancel);
+        Assert.Same(cancel, System.Windows.Input.FocusManager.GetFocusedElement(dialog));
+        Assert.False(dialog.Confirmed);
+        Assert.Equal(AppDialogAction.None, dialog.SelectedAction);
+    }
+
+    private static void VerifyDetailTransition()
+    {
+        var content = new System.Windows.Controls.Grid();
+        var panel = new System.Windows.Controls.Border
+        {
+            Width = 0, Visibility = Visibility.Collapsed, Child = content
+        };
+        var splitter = new System.Windows.Controls.Primitives.Thumb
+        {
+            Visibility = Visibility.Collapsed
+        };
+
+        var immediate = new DetailPaneTransition(panel, splitter, false);
+        immediate.Open(400);
+        Assert.Equal(400d, panel.Width);
+        Assert.Equal(1d, panel.Opacity);
+        Assert.True(panel.IsHitTestVisible);
+        immediate.Close();
+        Assert.Equal(Visibility.Collapsed, panel.Visibility);
+        Assert.Equal(0d, panel.Width);
+        Assert.False(panel.IsHitTestVisible);
+
+        var animated = new DetailPaneTransition(panel, splitter, true);
+        animated.Open(450);
+        Assert.Equal(Visibility.Visible, panel.Visibility);
+        Assert.False(panel.IsHitTestVisible);
+        animated.Close();
+        animated.Open(420);
+        animated.Resize(390); // interrupt the animation with a monitor resize
+        Assert.Equal(390d, panel.Width);
+        Assert.Equal(1d, panel.Opacity);
+        Assert.True(panel.IsHitTestVisible);
+        Assert.True(double.IsNaN(content.Width));
+    }
+
     private static void VerifyDetailPane(Window window, string gridName, int rows)
     {
         var list = (System.Windows.Controls.DataGrid)window.FindName(gridName);
@@ -898,6 +949,13 @@ public class WpfXamlSmokeTests
         Assert.Equal(rows, System.Windows.Controls.Grid.GetRowSpan(panel));
         Assert.Equal(Visibility.Collapsed, panel.Visibility);
         Assert.Equal(Visibility.Collapsed, splitter.Visibility);
+
+        var detail = (System.Windows.Controls.UserControl)panel.Child;
+        var close = (System.Windows.Controls.Button)detail.FindName("CloseDetailPanelButton");
+        Assert.Equal(36d, close.Width);
+        Assert.Equal(36d, close.Height);
+        Assert.Equal(new Thickness(0), close.Padding);
+        Assert.Equal(new Thickness(0), close.Margin);
 
         // The panel must reserve its own column instead of overlaying the list.
         foreach (double width in new[] { 700d, 1200d })

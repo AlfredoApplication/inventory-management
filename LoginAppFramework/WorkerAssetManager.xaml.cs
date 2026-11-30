@@ -68,7 +68,7 @@ namespace LoginAppFramework
             bool canEdit = !_isReadOnlyMode;
             AssignNewAssetButton.IsEnabled = canEdit;
             EditWorkerButton.IsEnabled = canEdit;
-            DeleteWorkerButton.IsEnabled = canEdit;
+            DeleteWorkerButton.IsEnabled = canEdit && SessionManager.CanDelete();
             // Force re-evaluation of CanEditAssets property for XAML bindings
             OnPropertyChanged(nameof(CanEditAssets));
         }
@@ -88,7 +88,7 @@ namespace LoginAppFramework
 
         private void DeleteWorkerButton_Click(object sender, RoutedEventArgs e)
         {
-            if (_isReadOnlyMode || _currentWorker == null) return;
+            if (_isReadOnlyMode || !SessionManager.CanDelete() || _currentWorker == null) return;
             OnDeleteWorker?.Invoke(this, _currentWorker.GetModel());
         }
 
