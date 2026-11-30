@@ -11,6 +11,9 @@ namespace LoginAppFramework
 
         public static List<Alert> CurrentAlerts { get; private set; } = new();
 
+        private static long _lastRefreshRevision = -1;
+        private static DateTime _lastRefreshDate = DateTime.MinValue;
+
         public static int WarrantyAlertCount =>
             CurrentAlerts.Count(alert =>
                 alert.Category == AlertCategory.Warranty);
@@ -31,7 +34,23 @@ namespace LoginAppFramework
             NotificationCenterService.SyncBusinessAlerts(
                 CurrentAlerts);
 
+            _lastRefreshRevision = AppData.Revision;
+            _lastRefreshDate = DateTime.Today;
+
             return CurrentAlerts;
+        }
+
+        public static IReadOnlyList<Alert> RefreshIfNeeded(
+            IEnumerable<Asset> assets,
+            long dataRevision)
+        {
+            if (_lastRefreshRevision == dataRevision &&
+                _lastRefreshDate == DateTime.Today)
+            {
+                return CurrentAlerts;
+            }
+
+            return Refresh(assets);
         }
 
         public static IReadOnlyList<Alert> BuildAlerts(
