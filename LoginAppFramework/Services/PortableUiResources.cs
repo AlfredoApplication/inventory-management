@@ -13,7 +13,6 @@ namespace LoginAppFramework
         private static readonly string[] FontFiles =
         {
             "NotoSans-Regular.ttf", "NotoSans-SemiBold.ttf", "NotoSans-Bold.ttf",
-            "NotoSans-Italic.ttf", "NotoSans-BoldItalic.ttf",
             "NotoSansSymbols-Regular.ttf", "NotoSansSymbols2-Regular.ttf"
         };
 
@@ -39,7 +38,9 @@ namespace LoginAppFramework
             }
 
             VerifyFont("Noto Sans", FontWeights.Normal, "ƏəİıĞğŞşÇçÖöÜü₼•—");
+            VerifyFont("Noto Sans", FontWeights.SemiBold, "ƏəİıĞğŞşÇçÖöÜü₼");
             VerifyFont("Noto Sans", FontWeights.Bold, "ƏəİıĞğŞşÇçÖöÜü₼");
+            VerifyUprightFace(new Typeface(family, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal), "application regular font", 400);
             VerifyFont("Noto Sans Symbols", FontWeights.Normal, "→←↑↓");
             VerifyFont("Noto Sans Symbols2", FontWeights.Normal, "✓✔⚠");
 
@@ -60,10 +61,30 @@ namespace LoginAppFramework
                 throw new InvalidOperationException($"Embedded font could not be resolved: {name}");
             }
 
+            VerifyUprightFace(typeface, name, weight.ToOpenTypeWeight());
+
             foreach (char character in characters)
             {
                 if (!glyph.CharacterToGlyphMap.TryGetValue(character, out ushort index) || index == 0)
                     throw new InvalidOperationException($"Missing glyph U+{(int)character:X4} in {name}.");
+            }
+        }
+
+        private static void VerifyUprightFace(Typeface typeface, string name, int requestedWeight)
+        {
+            if (!typeface.TryGetGlyphTypeface(out var glyph) ||
+                glyph.Style != FontStyles.Normal ||
+                (glyph.StyleSimulations & StyleSimulations.ItalicSimulation) != 0 ||
+                glyph.FontUri.ToString().Contains("italic", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException($"Unexpected slanted font face: {name}");
+            }
+
+            int actualWeight = glyph.Weight.ToOpenTypeWeight();
+            if (requestedWeight == 400 && actualWeight != 400 ||
+                requestedWeight >= 600 && actualWeight < 600)
+            {
+                throw new InvalidOperationException($"Incorrect font weight for {name}: {actualWeight}");
             }
         }
 

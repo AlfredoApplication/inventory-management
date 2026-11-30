@@ -11,7 +11,6 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Animation;
 using System.Windows.Threading;
 namespace LoginAppFramework
 {
@@ -1228,22 +1227,9 @@ namespace LoginAppFramework
         #region Menu Handlers
         private void OpenDetailPanel()
         {
-            double targetWidth = GetPreferredDetailPanelWidth();
-
+            DetailPanelContainer.Width = GetPreferredDetailPanelWidth();
+            DetailPanelContainer.Visibility = Visibility.Visible;
             DetailPanelSplitter.Visibility = Visibility.Visible;
-
-            var animation = new DoubleAnimation(
-                DetailPanelContainer.ActualWidth,
-                targetWidth,
-                TimeSpan.FromMilliseconds(250))
-            {
-                EasingFunction = new CubicEase
-                {
-                    EasingMode = EasingMode.EaseOut
-                }
-            };
-
-            DetailPanelContainer.BeginAnimation(WidthProperty, animation);
             isDetailPanelOpen = true;
         }
 
@@ -1252,38 +1238,29 @@ namespace LoginAppFramework
             _preferredDetailPanelWidth ??=
                 UiPreferenceStore.LoadScalar(AssetDetailWidthPreferenceKey);
 
-            double fallback = GetResponsiveDetailPanelWidth();
-            double preferred = _preferredDetailPanelWidth ?? fallback;
+            double preferred = _preferredDetailPanelWidth ??
+                Math.Min(560, GetAvailableDetailWidth() * 0.44);
 
             return ClampDetailPanelWidth(preferred);
         }
 
-        private double GetResponsiveDetailPanelWidth()
+        private double GetAvailableDetailWidth()
         {
-            double available =
-                (DetailPanelContainer.Parent as FrameworkElement)?.ActualWidth
-                ?? Math.Max(ActualWidth, 900);
+            if (DetailLayoutGrid.ActualWidth > 0)
+                return DetailLayoutGrid.ActualWidth;
 
-            return Math.Clamp(
-                available * 0.38,
-                AssetDetailMinimumWidth,
-                Math.Max(AssetDetailMinimumWidth, Math.Min(560, available - AssetListMinimumWidth)));
+            double fallback = ActualWidth - FilterColumn.ActualWidth;
+            return double.IsFinite(fallback) && fallback > 0 ? fallback : 1000;
         }
 
         private double ClampDetailPanelWidth(double width)
         {
-            double available =
-                (DetailPanelContainer.Parent as FrameworkElement)?.ActualWidth
-                ?? ActualWidth;
-
-            double maximum = Math.Max(
-                AssetDetailMinimumWidth,
-                Math.Min(720, available - AssetListMinimumWidth - 7));
-
-            return Math.Clamp(
+            return DetailPaneLayout.ClampWidth(
+                GetAvailableDetailWidth(),
                 width,
                 AssetDetailMinimumWidth,
-                maximum);
+                AssetListMinimumWidth,
+                620);
         }
 
         private void DetailPanelSplitter_DragDelta(
@@ -1293,15 +1270,8 @@ namespace LoginAppFramework
             if (!isDetailPanelOpen)
                 return;
 
-            DetailPanelContainer.BeginAnimation(WidthProperty, null);
-
-            double current =
-                double.IsNaN(DetailPanelContainer.Width)
-                    ? DetailPanelContainer.ActualWidth
-                    : DetailPanelContainer.Width;
-
             double next = ClampDetailPanelWidth(
-                current - e.HorizontalChange);
+                DetailPanelContainer.Width - e.HorizontalChange);
 
             DetailPanelContainer.Width = next;
             _preferredDetailPanelWidth = next;
@@ -1312,48 +1282,26 @@ namespace LoginAppFramework
             object sender,
             DragCompletedEventArgs e)
         {
-            if (!_preferredDetailPanelWidth.HasValue)
-                return;
-
-            UiPreferenceStore.SaveScalar(
-                AssetDetailWidthPreferenceKey,
-                _preferredDetailPanelWidth.Value);
+            if (_preferredDetailPanelWidth.HasValue)
+                UiPreferenceStore.SaveScalar(
+                    AssetDetailWidthPreferenceKey,
+                    _preferredDetailPanelWidth.Value);
         }
 
-        private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
+        private void DetailLayout_SizeChanged(object sender, SizeChangedEventArgs e)
         {
-            if (!isDetailPanelOpen)
-                return;
-
-            DetailPanelContainer.BeginAnimation(WidthProperty, null);
-            DetailPanelContainer.Width = GetPreferredDetailPanelWidth();
+            if (isDetailPanelOpen)
+                DetailPanelContainer.Width = GetPreferredDetailPanelWidth();
         }
 
         private void CloseDetailPanel()
         {
-            DetailPanelContainer.BeginAnimation(WidthProperty, null);
-
-            var animation = new DoubleAnimation(
-                DetailPanelContainer.ActualWidth,
-                0,
-                TimeSpan.FromMilliseconds(200))
-            {
-                EasingFunction = new CubicEase
-                {
-                    EasingMode = EasingMode.EaseIn
-                }
-            };
-
-            animation.Completed += (_, _) =>
-            {
-                DetailPanelContainer.BeginAnimation(WidthProperty, null);
-                DetailPanelContainer.Width = 0;
-                DetailPanelSplitter.Visibility = Visibility.Collapsed;
-            };
-
-            DetailPanelContainer.BeginAnimation(WidthProperty, animation);
             isDetailPanelOpen = false;
+            DetailPanelContainer.Visibility = Visibility.Collapsed;
+            DetailPanelSplitter.Visibility = Visibility.Collapsed;
+            DetailPanelContainer.Width = 0;
         }
+
         private T FindParent<T>(DependencyObject child) where T : DependencyObject
         {
             DependencyObject parentObject = VisualTreeHelper.GetParent(child); if (parentObject == null) return null; T parent = parentObject as T; return parent ?? FindParent<T>(parentObject);

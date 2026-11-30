@@ -8,7 +8,6 @@
         Title="İşçi İdarəetməsi"
         Loaded="Window_Loaded"
         PreviewKeyDown="Window_PreviewKeyDown"
-        SizeChanged="Window_SizeChanged"
         WindowStartupLocation="CenterScreen"
         Style="{StaticResource MainScreenWindowStyle}">
 
@@ -29,7 +28,7 @@
                 </Trigger>
                 <DataTrigger Binding="{Binding IsActive}" Value="False">
                     <Setter Property="Foreground" Value="{StaticResource SubtleTextBrush}"/>
-                    <Setter Property="FontStyle" Value="Italic"/>
+                    <Setter Property="FontStyle" Value="Normal"/>
                     <Setter Property="ToolTip" Value="Bu işçi qeyri-aktivdir."/>
                 </DataTrigger>
             </Style.Triggers>
@@ -122,7 +121,7 @@
                         </ScrollViewer>
                     </DockPanel>
                 </Border>
-                <Grid Grid.Column="1">
+                <Grid x:Name="DetailLayoutGrid" Grid.Column="1" ClipToBounds="True" SizeChanged="DetailLayout_SizeChanged">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
@@ -183,7 +182,7 @@
                             <Button x:Name="BulkActivateButton" Content="Seçilmişləri Aktiv et" Click="BulkActivateButton_Click" Style="{StaticResource SuccessActionButton}" Padding="8,4" ToolTip="Seçilmiş qeyri-aktiv işçiləri aktiv olaraq işarələyin."/>
                         </StackPanel>
                     </Border>
-                    <DataGrid Grid.Row="3" x:Name="WorkersDataGrid" ItemsSource="{Binding VisibleWorkers}" AutoGenerateColumns="False" IsReadOnly="True" CanUserReorderColumns="False" SelectionMode="Extended" AlternationCount="2" SelectionChanged="WorkersDataGrid_SelectionChanged" LoadingRow="WorkersDataGrid_LoadingRow" MouseDoubleClick="WorkersDataGrid_MouseDoubleClick">
+                    <DataGrid Grid.Row="3" Grid.Column="0" ClipToBounds="True" x:Name="WorkersDataGrid" ItemsSource="{Binding VisibleWorkers}" AutoGenerateColumns="False" IsReadOnly="True" CanUserReorderColumns="False" SelectionMode="Extended" AlternationCount="2" SelectionChanged="WorkersDataGrid_SelectionChanged" LoadingRow="WorkersDataGrid_LoadingRow" MouseDoubleClick="WorkersDataGrid_MouseDoubleClick">
                         <DataGrid.Columns>
                              <DataGridTextColumn Header="Tam Ad" Binding="{Binding Name}" Width="2*"/>
                              <DataGridTextColumn Header="Vəzifə" Binding="{Binding Position}" Width="2.5*"/>
@@ -231,6 +230,8 @@
                     <Border Grid.Column="2"
                             Grid.RowSpan="4"
                             x:Name="DetailPanelContainer"
+                            Visibility="Collapsed"
+                            ClipToBounds="True"
                             HorizontalAlignment="Stretch"
                             Width="0"
                             Background="{StaticResource PanelBackgroundBrush}"

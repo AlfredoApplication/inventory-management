@@ -6,9 +6,71 @@
              xmlns:local="clr-namespace:LoginAppFramework"
              mc:Ignorable="d" d:DesignHeight="700" d:DesignWidth="500"
              FontFamily="{StaticResource AppFontFamily}" Background="{StaticResource PanelBackgroundBrush}">
+    <UserControl.Resources>
+        <Style x:Key="DetailTabStyle" TargetType="{x:Type TabItem}">
+            <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
+            <Setter Property="FontStyle" Value="Normal"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource SubtleTextBrush}"/>
+            <Setter Property="Padding" Value="9,9"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type TabItem}">
+                        <Border x:Name="TabBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="Transparent"
+                                BorderThickness="0,0,0,2"
+                                Padding="{TemplateBinding Padding}"
+                                CornerRadius="6,6,0,0"
+                                Margin="0,0,3,0">
+                            <ContentPresenter ContentSource="Header"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              RecognizesAccessKey="True"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="{StaticResource ControlBackgroundHoverBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"/>
+                                <Setter TargetName="TabBorder" Property="Background" Value="{StaticResource SurfaceMutedBrush}"/>
+                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="{StaticResource PrimaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="DetailTabsStyle" TargetType="{x:Type TabControl}">
+            <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
+            <Setter Property="FontStyle" Value="Normal"/>
+            <Setter Property="ItemContainerStyle" Value="{StaticResource DetailTabStyle}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type TabControl}">
+                        <DockPanel LastChildFill="True" KeyboardNavigation.TabNavigation="Local">
+                            <Border DockPanel.Dock="Top" BorderBrush="{StaticResource ControlBorderBrush}" BorderThickness="0,0,0,1">
+                                <TabPanel IsItemsHost="True" KeyboardNavigation.TabIndex="1"/>
+                            </Border>
+                            <ContentPresenter x:Name="PART_SelectedContentHost"
+                                              ContentSource="SelectedContent"
+                                              Margin="0,10,0,0"
+                                              KeyboardNavigation.TabIndex="2"/>
+                        </DockPanel>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
     <Grid>
         <TextBlock x:Name="SelectAssetPrompt" Text="Məlumatları görmək üçün siyahıdan bir vəsait seçin." FontSize="18" Foreground="{StaticResource SubtleTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Visibility="Visible"/>
-        <DockPanel x:Name="DetailViewPanel" Margin="20" Visibility="Collapsed">
+        <DockPanel x:Name="DetailViewPanel" Margin="14" Visibility="Collapsed">
             <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,15">
                 <Button x:Name="EditAssetButton" Content="Vəsaiti Dəyiş" Click="EditAssetButton_Click"/>
                 <Button x:Name="DeleteAssetButton" Content="Sil" Click="DeleteAssetButton_Click" Style="{StaticResource DangerActionButton}" Margin="10,0,0,0" ToolTip="Bu vəsait qeydini həmişəlik silin."/>
@@ -24,7 +86,7 @@
     <local:AppIcon Icon="Close" Size="17"/>
 </Button>
             </StackPanel>
-            <TabControl>
+            <TabControl Style="{StaticResource DetailTabsStyle}">
                 <TabItem Header="Məlumatlar">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="10">
                         <StackPanel>
@@ -32,8 +94,8 @@
                             <Border BorderBrush="{StaticResource ControlBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="15" Margin="0,10,0,0">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" MinWidth="180"/>
-                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="2*"/>
+                                        <ColumnDefinition Width="3*"/>
                                     </Grid.ColumnDefinitions>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto"/>
@@ -47,7 +109,7 @@
                                         <RowDefinition Height="Auto"/>
                                     </Grid.RowDefinitions>
 
-                                    <TextBlock Grid.Row="0" Text="Vəsaitin Kodu:" FontWeight="SemiBold" Margin="0,0,10,10" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Row="0" Text="Vəsaitin Kodu:" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,10,10" VerticalAlignment="Center"/>
                                     <Grid Grid.Row="0" Grid.Column="1">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*"/>
@@ -59,28 +121,28 @@
                                         </Button>
                                     </Grid>
 
-                                    <TextBlock Grid.Row="1" Text="Vəsaitin Adı:" FontWeight="SemiBold" Margin="0,0,10,10" VerticalAlignment="Top"/>
+                                    <TextBlock Grid.Row="1" Text="Vəsaitin Adı:" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,10,10" VerticalAlignment="Top"/>
                                     <TextBlock x:Name="VesaitinAdiValue" Grid.Row="1" Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Top"/>
 
-                                    <TextBlock Grid.Row="2" Text="Seriya Nömrəsi:" FontWeight="SemiBold" Margin="0,0,10,10" VerticalAlignment="Top"/>
+                                    <TextBlock Grid.Row="2" Text="Seriya Nömrəsi:" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,10,10" VerticalAlignment="Top"/>
                                     <TextBlock x:Name="SeriyaNomresiValue" Grid.Row="2" Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Top"/>
 
-                                    <TextBlock Grid.Row="3" Text="Kateqoriya:" FontWeight="SemiBold" Margin="0,0,10,10" VerticalAlignment="Top"/>
+                                    <TextBlock Grid.Row="3" Text="Kateqoriya:" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,10,10" VerticalAlignment="Top"/>
                                     <TextBlock x:Name="KateqoriyaValue" Grid.Row="3" Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Top"/>
 
-                                    <TextBlock Grid.Row="4" Text="Bölmə/Şöbə:" FontWeight="SemiBold" Margin="0,0,10,10" VerticalAlignment="Top"/>
+                                    <TextBlock Grid.Row="4" Text="Bölmə/Şöbə:" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,10,10" VerticalAlignment="Top"/>
                                     <TextBlock x:Name="DepartmentOrSectionValue" Grid.Row="4" Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Top"/>
 
-                                    <TextBlock Grid.Row="5" Text="Yerləşmə Yeri:" FontWeight="SemiBold" Margin="0,0,10,10" VerticalAlignment="Top"/>
+                                    <TextBlock Grid.Row="5" Text="Yerləşmə Yeri:" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,10,10" VerticalAlignment="Top"/>
                                     <TextBlock x:Name="YerlesmeYeriValue" Grid.Row="5" Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Top"/>
 
-                                    <TextBlock Grid.Row="6" Text="Ərazi:" FontWeight="SemiBold" Margin="0,0,10,10" VerticalAlignment="Top"/>
+                                    <TextBlock Grid.Row="6" Text="Ərazi:" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,10,10" VerticalAlignment="Top"/>
                                     <TextBlock x:Name="EraziValue" Grid.Row="6" Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Top"/>
 
-                                    <TextBlock Grid.Row="7" Text="Alınma Tarixi:" FontWeight="SemiBold" Margin="0,0,10,10" VerticalAlignment="Top"/>
+                                    <TextBlock Grid.Row="7" Text="Alınma Tarixi:" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,10,10" VerticalAlignment="Top"/>
                                     <TextBlock x:Name="AlinmaTarixiValue" Grid.Row="7" Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Top"/>
 
-                                    <TextBlock Grid.Row="8" Text="Status:" FontWeight="SemiBold" Margin="0,0,10,10" VerticalAlignment="Top"/>
+                                    <TextBlock Grid.Row="8" Text="Status:" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,10,10" VerticalAlignment="Top"/>
                                     <local:StatusBadgeControl x:Name="StatusBadge"
                                                               Grid.Row="8"
                                                               Grid.Column="1"
@@ -100,17 +162,18 @@
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
                                     </Grid.RowDefinitions>
-                                    <StackPanel Grid.Row="0" Orientation="Horizontal">
-                                        <local:AppIcon Icon="User" Size="48" VerticalAlignment="Center"/>
-                                        <StackPanel Margin="15,0,0,0" VerticalAlignment="Center">
-                                            <TextBlock x:Name="UserNameTextBlock" FontWeight="SemiBold" FontSize="18"/>
-                                            <TextBlock x:Name="UserPositionTextBlock" Foreground="{StaticResource SubtleTextBrush}"/>
+                                    <Grid Grid.Row="0">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                        <local:AppIcon Icon="User" Size="36" Foreground="{StaticResource PrimaryBrush}" VerticalAlignment="Center"/>
+                                        <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                            <TextBlock x:Name="UserNameTextBlock" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap"/>
+                                            <TextBlock x:Name="UserPositionTextBlock" Foreground="{StaticResource SubtleTextBrush}" TextWrapping="Wrap"/>
                                         </StackPanel>
-                                    </StackPanel>
-                                    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,15,0,0">
-                                        <Button x:Name="ReassignButton" Content="Yenidən Təhkim et" Click="ReassignButton_Click"/>
-                                        <Button x:Name="UnassignButton" Content="Təhkimi Ləğv et" Click="UnassignButton_Click" Style="{StaticResource WarningActionButton}" Margin="10,0,0,0"/>
-                                    </StackPanel>
+                                    </Grid>
+                                    <WrapPanel Grid.Row="1" HorizontalAlignment="Right" Margin="0,12,0,0">
+                                        <Button x:Name="ReassignButton" Content="Yenidən təhkim et" Click="ReassignButton_Click" Margin="0,0,8,5"/>
+                                        <Button x:Name="UnassignButton" Content="Təhkimi ləğv et" Click="UnassignButton_Click" Style="{StaticResource WarningActionButton}" Margin="0,0,0,5"/>
+                                    </WrapPanel>
                                 </Grid>
                             </Border>
                             <Border x:Name="UnassignedUserPanel" BorderBrush="{StaticResource ControlBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="25" Background="{StaticResource SurfaceMutedBrush}" Visibility="Collapsed">
@@ -266,7 +329,7 @@
                     </ScrollViewer>
                 </TabItem>
 
-                <TabItem Header="Maliyyə və Texniki Xidmət">
+                <TabItem Header="Maliyyə və xidmət">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="10">
                         <StackPanel>
                             <TextBlock Text="Maliyyə Məlumatı" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}"/>
@@ -284,24 +347,24 @@
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
                                     </Grid.RowDefinitions>
-                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Alış Qiyməti:" FontWeight="SemiBold" Margin="0,0,10,10" VerticalAlignment="Top"/>
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Alış Qiyməti:" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,10,10" VerticalAlignment="Top"/>
                                     <TextBlock x:Name="PurchaseCostValue" Grid.Row="0" Grid.Column="1" VerticalAlignment="Top"/>
-                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Təchizatçı:" FontWeight="SemiBold" Margin="0,0,10,10" VerticalAlignment="Top"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Təchizatçı:" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,10,10" VerticalAlignment="Top"/>
                                     <TextBlock x:Name="SupplierValue" Grid.Row="1" Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Top"/>
-                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Zəmanət Müddəti:" FontWeight="SemiBold" Margin="0,0,10,10" VerticalAlignment="Top"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Zəmanət Müddəti:" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,10,10" VerticalAlignment="Top"/>
                                     <TextBlock x:Name="WarrantyValue" Grid.Row="2" Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Top"/>
-                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="İstifadə müddəti:" FontWeight="SemiBold" Margin="0,10,10,10" VerticalAlignment="Top"/>
+                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="İstifadə müddəti:" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,10,10,10" VerticalAlignment="Top"/>
                                     <TextBlock x:Name="UsefulLifeValue" Grid.Row="3" Grid.Column="1" Margin="0,10,0,0" VerticalAlignment="Top"/>
-                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="İllik Amortizasiya:" FontWeight="SemiBold" Margin="0,0,10,10" VerticalAlignment="Top"/>
+                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="İllik Amortizasiya:" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,10,10" VerticalAlignment="Top"/>
                                     <TextBlock x:Name="AnnualDepreciationValue" Grid.Row="4" Grid.Column="1" VerticalAlignment="Top"/>
-                                    <TextBlock Grid.Row="5" Grid.Column="0" Text="Cari Dəyər:" FontWeight="SemiBold" Margin="0,0,10,10" VerticalAlignment="Top"/>
+                                    <TextBlock Grid.Row="5" Grid.Column="0" Text="Cari Dəyər:" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,10,10" VerticalAlignment="Top"/>
                                     <TextBlock x:Name="CurrentValueValue" Grid.Row="5" Grid.Column="1" FontWeight="Bold" VerticalAlignment="Top"/>
                                 </Grid>
                             </Border>
-                            <Grid Margin="0,20,0,10">
-                                <TextBlock Text="Texniki Xidmət Tarixçəsi" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}" VerticalAlignment="Center"/>
+                            <WrapPanel Margin="0,20,0,10">
+                                <TextBlock Margin="0,0,8,6" Text="Texniki Xidmət Tarixçəsi" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}" VerticalAlignment="Center"/>
                                 <Button x:Name="AddMaintenanceButton" Content="Qeyd Əlavə et" HorizontalAlignment="Right" Click="AddMaintenanceButton_Click"/>
-                            </Grid>
+                            </WrapPanel>
                             <ListView x:Name="MaintenanceListView" BorderThickness="1" BorderBrush="{StaticResource ControlBorderBrush}" MaxHeight="400"
           MouseDoubleClick="MaintenanceListView_MouseDoubleClick">
                                 <ListView.View>

@@ -846,6 +846,9 @@ public class WpfXamlSmokeTests
                         })
                 };
 
+                VerifyDetailPane(windows.OfType<AssetWindow>().Single(), "AssetsDataGrid", 3);
+                VerifyDetailPane(windows.OfType<WorkerListWindow>().Single(), "WorkersDataGrid", 4);
+
                 var controls = new object[]
                 {
                     new HighlightTextBlock(),
@@ -876,5 +879,59 @@ public class WpfXamlSmokeTests
         thread.Join();
 
         Assert.Null(captured);
+    }
+
+    private static void VerifyDetailPane(Window window, string gridName, int rows)
+    {
+        var list = (System.Windows.Controls.DataGrid)window.FindName(gridName);
+        var layout = (System.Windows.Controls.Grid)window.FindName("DetailLayoutGrid");
+        var panel = (System.Windows.Controls.Border)window.FindName("DetailPanelContainer");
+        var splitter = (System.Windows.Controls.Primitives.Thumb)window.FindName("DetailPanelSplitter");
+
+        Assert.Same(layout, list.Parent);
+        Assert.Same(layout, panel.Parent);
+        Assert.Same(layout, splitter.Parent);
+        Assert.Equal(3, layout.ColumnDefinitions.Count);
+        Assert.Equal(0, System.Windows.Controls.Grid.GetColumn(list));
+        Assert.Equal(1, System.Windows.Controls.Grid.GetColumn(splitter));
+        Assert.Equal(2, System.Windows.Controls.Grid.GetColumn(panel));
+        Assert.Equal(rows, System.Windows.Controls.Grid.GetRowSpan(panel));
+        Assert.Equal(Visibility.Collapsed, panel.Visibility);
+        Assert.Equal(Visibility.Collapsed, splitter.Visibility);
+
+        // The panel must reserve its own column instead of overlaying the list.
+        foreach (double width in new[] { 700d, 1200d })
+        {
+            panel.Width = DetailPaneLayout.ClampWidth(width, 560, 340, 360, 620);
+            panel.Visibility = Visibility.Visible;
+            splitter.Visibility = Visibility.Visible;
+            layout.Measure(new Size(width, 700));
+            layout.Arrange(new Rect(0, 0, width, 700));
+            layout.UpdateLayout();
+            var panelBounds = System.Windows.Controls.Primitives.LayoutInformation.GetLayoutSlot(panel);
+            var listBounds = System.Windows.Controls.Primitives.LayoutInformation.GetLayoutSlot(list);
+            Assert.True(panelBounds.Left >= listBounds.Right - 1,
+                $"Panel overlaps list at width {width}.");
+            Assert.InRange(panelBounds.Right, width - 1, width + 1);
+        }
+
+        panel.Visibility = Visibility.Collapsed;
+        splitter.Visibility = Visibility.Collapsed;
+        panel.Width = 0;
+    }
+}
+
+public class DetailPaneLayoutTests
+{
+    [Theory]
+    [InlineData(320)]
+    [InlineData(640)]
+    [InlineData(1024)]
+    [InlineData(1600)]
+    public void DetailWidth_LeavesRoomForTheList(double available)
+    {
+        double detail = DetailPaneLayout.ClampWidth(available, 720, 340, 360, 620);
+        Assert.InRange(detail, 0, Math.Min(620, available - DetailPaneLayout.SplitterWidth));
+        Assert.True(available - DetailPaneLayout.SplitterWidth - detail > 0);
     }
 }

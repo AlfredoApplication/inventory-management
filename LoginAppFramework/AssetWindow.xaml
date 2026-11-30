@@ -8,7 +8,6 @@
         Title="Vəsait İdarəetməsi"
         Loaded="Window_Loaded"
         PreviewKeyDown="Window_PreviewKeyDown"
-        SizeChanged="Window_SizeChanged"
         WindowStartupLocation="CenterScreen"
         Style="{StaticResource MainScreenWindowStyle}">
 
@@ -156,7 +155,7 @@
                         </ScrollViewer>
                     </DockPanel>
                 </Border>
-                <Grid Grid.Column="1">
+                <Grid x:Name="DetailLayoutGrid" Grid.Column="1" ClipToBounds="True" SizeChanged="DetailLayout_SizeChanged">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
@@ -198,7 +197,7 @@
                             </Button>
                         </StackPanel>
                     </Border>
-                    <DataGrid Grid.Row="2"
+                    <DataGrid Grid.Row="2" Grid.Column="0" ClipToBounds="True"
                               x:Name="AssetsDataGrid"
                               ItemsSource="{Binding VisibleAssets}"
                               AutoGenerateColumns="False"
@@ -359,8 +358,7 @@
                             </Style>
                         </local:EmptyStateControl.Style>
                     </local:EmptyStateControl>
-                </Grid>
-                <Thumb x:Name="DetailPanelSplitter"
+                    <Thumb x:Name="DetailPanelSplitter"
                        Grid.Column="1"
                        Grid.RowSpan="3"
                        Width="7"
@@ -371,8 +369,10 @@
                        DragDelta="DetailPanelSplitter_DragDelta"
                        DragCompleted="DetailPanelSplitter_DragCompleted"/>
 
-                <Border Grid.Column="2"
+                <Border Grid.Column="2" Grid.RowSpan="3"
                         x:Name="DetailPanelContainer"
+                            Visibility="Collapsed"
+                            ClipToBounds="True"
                         HorizontalAlignment="Stretch"
                         Width="0"
                         Background="{StaticResource GlassBackgroundBrush}"
@@ -383,6 +383,7 @@
                     </Border.Effect>
                     <local:AssetDetailControl x:Name="AssetDetailControl" />
                 </Border>
+                </Grid>
             </Grid>
         </DockPanel>
         <local:MainNavigationMenu x:Name="SharedNavigationMenu" CurrentPage="Assets"/>

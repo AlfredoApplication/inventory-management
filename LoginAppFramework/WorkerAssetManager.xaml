@@ -12,7 +12,7 @@
                    FontSize="18" Foreground="{StaticResource SubtleTextBrush}" HorizontalAlignment="Center" 
                    VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
 
-        <Grid x:Name="DetailViewPanel" Visibility="Collapsed" Margin="20">
+        <Grid x:Name="DetailViewPanel" Visibility="Collapsed" Margin="14">
             <Grid.RowDefinitions>
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
@@ -39,7 +39,7 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <local:AppIcon Grid.Column="0" Icon="User" Size="48" VerticalAlignment="Center" Margin="0,0,20,0"/>
+                        <local:AppIcon Grid.Column="0" Icon="User" Size="40" Foreground="{StaticResource PrimaryBrush}" VerticalAlignment="Center" Margin="0,0,20,0"/>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                             <TextBlock Text="{Binding Name, Mode=OneWay, TargetNullValue='İşçi seçin'}" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}" TextTrimming="CharacterEllipsis"/>
                             <TextBlock Text="{Binding Position, Mode=OneWay}" FontSize="16" Foreground="{StaticResource BodyTextBrush}" TextTrimming="CharacterEllipsis"/>
@@ -112,7 +112,7 @@
 
             </DockPanel>
 
-            <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,15,0,0">
+            <WrapPanel Grid.Row="1" HorizontalAlignment="Right" Margin="0,15,0,0">
                 <Button x:Name="EditWorkerButton"
                         Content="İşçini Redaktə et"
                         Click="EditWorkerButton_Click"
@@ -127,7 +127,7 @@
                         Content="Bu İşçiyə Yeni Vəsait Təhkim et..."
                         Click="AssignNewAssetButton_Click"
                         Style="{StaticResource PrimaryActionButton}"/>
-            </StackPanel>
+            </WrapPanel>
 
         </Grid>
     </Grid>

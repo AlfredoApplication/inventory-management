@@ -10,7 +10,7 @@
         WindowStartupLocation="CenterScreen"
         ResizeMode="CanResize"
         Background="{StaticResource AppBackgroundBrush}"
-        FontFamily="Segoe UI">
+        FontFamily="{StaticResource AppFontFamily}" FontStyle="Normal">
     <Border Style="{StaticResource SurfaceCardStyle}"
             Margin="24"
             Padding="24">

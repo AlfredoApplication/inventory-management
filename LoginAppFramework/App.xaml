@@ -94,32 +94,42 @@
                 <Setter Property="SnapsToDevicePixels" Value="True"/>
                 <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
                 <Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/>
+                <Setter Property="FontSize" Value="13"/>
+                <Setter Property="FontWeight" Value="Normal"/>
                 <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
+                <Setter Property="FontStyle" Value="Normal"/>
                 <Setter Property="Foreground" Value="{StaticResource BodyTextBrush}"/>
             </Style>
             <!-- Popups and standalone controls may not inherit the owning window font. -->
             <Style TargetType="{x:Type TextBlock}">
                 <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
+                <Setter Property="FontStyle" Value="Normal"/>
             </Style>
             <Style TargetType="{x:Type ContextMenu}">
                 <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
+                <Setter Property="FontStyle" Value="Normal"/>
                 <Setter Property="UseLayoutRounding" Value="True"/>
                 <Setter Property="SnapsToDevicePixels" Value="True"/>
             </Style>
             <Style TargetType="{x:Type MenuItem}">
                 <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
+                <Setter Property="FontStyle" Value="Normal"/>
             </Style>
             <Style TargetType="{x:Type ToolTip}">
                 <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
+                <Setter Property="FontStyle" Value="Normal"/>
             </Style>
             <Style TargetType="{x:Type RadioButton}">
                 <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
+                <Setter Property="FontStyle" Value="Normal"/>
             </Style>
             <Style TargetType="{x:Type Calendar}">
                 <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
+                <Setter Property="FontStyle" Value="Normal"/>
             </Style>
             <Style x:Key="Win11TextBoxBaseStyle" TargetType="{x:Type Control}">
                 <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
+                <Setter Property="FontStyle" Value="Normal"/>
                 <Setter Property="Background" Value="{StaticResource ControlBackgroundBrush}" />
                 <Setter Property="BorderBrush" Value="{StaticResource ControlBorderBrush}" />
                 <Setter Property="Foreground" Value="{StaticResource BodyTextBrush}" />
@@ -186,6 +196,7 @@
 
             <Style TargetType="{x:Type ComboBox}">
                 <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
+                <Setter Property="FontStyle" Value="Normal"/>
                 <Setter Property="Padding" Value="10,7"/>
                 <Setter Property="BorderThickness" Value="1"/>
                 <Setter Property="FontSize" Value="14"/>
@@ -289,6 +300,7 @@
 
             <Style TargetType="{x:Type DatePicker}">
                 <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
+                <Setter Property="FontStyle" Value="Normal"/>
                 <Setter Property="Background" Value="{StaticResource ControlBackgroundBrush}" />
                 <Setter Property="BorderBrush" Value="{StaticResource ControlBorderBrush}" />
                 <Setter Property="Foreground" Value="{StaticResource BodyTextBrush}" />
@@ -357,6 +369,7 @@
 
             <Style TargetType="{x:Type Button}">
                 <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
+                <Setter Property="FontStyle" Value="Normal"/>
                 <Setter Property="Background" Value="#F4F8F6"/>
                 <Setter Property="Foreground" Value="{StaticResource BodyTextBrush}"/>
                 <Setter Property="BorderBrush" Value="{StaticResource ControlBorderBrush}"/>
@@ -432,6 +445,7 @@
 
             <Style x:Key="PrimaryActionButton" TargetType="Button">
                 <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
+                <Setter Property="FontStyle" Value="Normal"/>
                 <Setter Property="Background" Value="#0F766E" />
                 <Setter Property="Foreground" Value="{StaticResource PrimaryForegroundBrush}" />
                 <Setter Property="BorderThickness" Value="0"/>
@@ -490,6 +504,7 @@
 
             <Style TargetType="{x:Type CheckBox}">
                 <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
+                <Setter Property="FontStyle" Value="Normal"/>
                 <Setter Property="SnapsToDevicePixels" Value="true"/>
                 <Setter Property="Background" Value="Transparent"/>
                 <Setter Property="BorderBrush" Value="{StaticResource ControlBorderBrush}"/>
@@ -530,6 +545,7 @@
 
             <Style TargetType="{x:Type Expander}">
                 <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
+                <Setter Property="FontStyle" Value="Normal"/>
                 <Setter Property="Background" Value="Transparent"/>
                 <Setter Property="BorderBrush" Value="{StaticResource ControlBorderBrush}"/>
                 <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"/>
@@ -579,6 +595,7 @@
 
             <Style x:Key="Win11DataGridColumnHeaderStyle" TargetType="{x:Type DataGridColumnHeader}">
                 <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
+                <Setter Property="FontStyle" Value="Normal"/>
                 <Setter Property="Background" Value="{StaticResource SurfaceMutedBrush}"/>
                 <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"/>
                 <Setter Property="FontWeight" Value="SemiBold"/>
@@ -589,6 +606,7 @@
             </Style>
             <Style x:Key="Win11GridViewColumnHeaderStyle" TargetType="{x:Type GridViewColumnHeader}">
                 <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
+                <Setter Property="FontStyle" Value="Normal"/>
                 <Setter Property="Background" Value="{StaticResource SurfaceMutedBrush}"/>
                 <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"/>
                 <Setter Property="FontWeight" Value="SemiBold"/>
@@ -601,6 +619,7 @@
             <Style TargetType="{x:Type GridViewColumnHeader}" BasedOn="{StaticResource Win11GridViewColumnHeaderStyle}" />
             <Style TargetType="{x:Type DataGridRow}">
                 <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
+                <Setter Property="FontStyle" Value="Normal"/>
                 <Setter Property="Background" Value="{StaticResource PanelBackgroundBrush}"/>
                 <Setter Property="BorderThickness" Value="0"/>
                 <Style.Triggers>
@@ -615,6 +634,7 @@
             </Style>
             <Style TargetType="{x:Type DataGridCell}">
                 <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
+                <Setter Property="FontStyle" Value="Normal"/>
                 <Setter Property="Padding" Value="10,8"/>
                 <Setter Property="BorderThickness" Value="0"/>
                 <Setter Property="Template">
@@ -634,6 +654,7 @@
             </Style>
             <Style TargetType="{x:Type DataGrid}">
                 <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
+                <Setter Property="FontStyle" Value="Normal"/>
                 <Setter Property="CanUserReorderColumns" Value="False"/>
                 <Setter Property="EnableRowVirtualization" Value="True"/>
                 <Setter Property="EnableColumnVirtualization" Value="True"/>
@@ -653,6 +674,7 @@
             </Style>
             <Style TargetType="{x:Type ListViewItem}">
                 <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
+                <Setter Property="FontStyle" Value="Normal"/>
                 <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
                 <Setter Property="Padding" Value="0"/>
                 <Style.Triggers>
@@ -699,6 +721,7 @@
                 <Setter Property="WindowState" Value="Maximized"/>
                 <Setter Property="Background" Value="{StaticResource AppBackgroundBrush}"/>
                 <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
+                <Setter Property="FontStyle" Value="Normal"/>
                 <Setter Property="Foreground" Value="{StaticResource BodyTextBrush}" />
                 <Setter Property="Language" Value="az-AZ"/>
             </Style>
