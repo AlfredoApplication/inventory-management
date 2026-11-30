@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace LoginAppFramework
 {
@@ -36,6 +37,7 @@ namespace LoginAppFramework
         public string FromWorkerName { get; init; }
         public string ToWorkerName { get; init; }
 
+        [NotMapped]
         public bool CanRestore { get; set; }
     }
 
