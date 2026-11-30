@@ -49,7 +49,17 @@ namespace LoginAppFramework
         }
 
         private async void Window_Loaded(object _, RoutedEventArgs e)
-            => await LoadDashboardDataAsync(showLoading: true);
+        {
+            if (_lastDataRevision == AppData.Revision &&
+                _allAssets != null &&
+                _allWorkers != null)
+            {
+                ApplyResponsiveDashboardLayout();
+                return;
+            }
+
+            await LoadDashboardDataAsync(showLoading: true);
+        }
 
         public Task RefreshForNavigationAsync()
             => _lastDataRevision == AppData.Revision
