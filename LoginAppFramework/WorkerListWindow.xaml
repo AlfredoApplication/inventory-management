@@ -71,10 +71,6 @@
                                    Margin="0,2,0,0"/>
                     </StackPanel>
                     <StackPanel Grid.Column="2" Orientation="Horizontal">
-                        <Button x:Name="ColumnsButton"
-                                Content="Sütunlar"
-                                Margin="0,0,10,0"
-                                ToolTip="Görünən sütunları seçin və görünüşü sıfırlayın"/>
                         <Button x:Name="FilterPanelToggleButton"
                                 Content="Filtrləri Gizlət"
                                 Click="ToggleFilterPanelButton_Click"
@@ -187,7 +183,7 @@
                             <Button x:Name="BulkActivateButton" Content="Seçilmişləri Aktiv et" Click="BulkActivateButton_Click" Style="{StaticResource SuccessActionButton}" Padding="8,4" ToolTip="Seçilmiş qeyri-aktiv işçiləri aktiv olaraq işarələyin."/>
                         </StackPanel>
                     </Border>
-                    <DataGrid Grid.Row="3" x:Name="WorkersDataGrid" ItemsSource="{Binding VisibleWorkers}" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Extended" AlternationCount="2" SelectionChanged="WorkersDataGrid_SelectionChanged" LoadingRow="WorkersDataGrid_LoadingRow" MouseDoubleClick="WorkersDataGrid_MouseDoubleClick">
+                    <DataGrid Grid.Row="3" x:Name="WorkersDataGrid" ItemsSource="{Binding VisibleWorkers}" AutoGenerateColumns="False" IsReadOnly="True" CanUserReorderColumns="False" SelectionMode="Extended" AlternationCount="2" SelectionChanged="WorkersDataGrid_SelectionChanged" LoadingRow="WorkersDataGrid_LoadingRow" MouseDoubleClick="WorkersDataGrid_MouseDoubleClick">
                         <DataGrid.Columns>
                              <DataGridTextColumn Header="Tam Ad" Binding="{Binding Name}" Width="2*"/>
                              <DataGridTextColumn Header="Vəzifə" Binding="{Binding Position}" Width="2.5*"/>
