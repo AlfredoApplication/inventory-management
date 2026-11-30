@@ -28,18 +28,22 @@ jobs:
       - name: Publish self-contained release
         run: dotnet publish LoginAppFramework/LoginAppFramework.csproj --configuration Release --runtime win-x64 --self-contained true -o artifacts/publish
 
-      - name: Verify portable icon release assets
+      - name: Verify self-contained release UI resources
         shell: pwsh
         run: |
-          $requiredFiles = @(
-            "artifacts/publish/LoginAppFramework.exe",
-            "artifacts/publish/MahApps.Metro.IconPacks.dll"
-          )
+          $exe = Join-Path $PWD "artifacts/publish/LoginAppFramework.exe"
+          if (-not (Test-Path -LiteralPath $exe)) { throw "Release executable is missing." }
+          $process = Start-Process -FilePath $exe -ArgumentList "--verify-ui" -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Published UI resource verification failed." }
 
-          foreach ($file in $requiredFiles) {
-            if (-not (Test-Path $file)) {
-              throw "Required release file is missing: $file"
-            }
-          }
+      - name: Build and verify standalone portable package
+        shell: pwsh
+        run: ./scripts/PublishPortable.ps1 -OutputDirectory artifacts/portable
 
-          Write-Host "Self-contained release contains the executable and portable icon pack."
+      - name: Upload portable Windows package
+        uses: actions/upload-artifact@v4
+        with:
+          name: InventoryManagement-win-x64-portable
+          path: artifacts/portable/InventoryManagement-win-x64-portable.zip
+          if-no-files-found: error
+          retention-days: 14
