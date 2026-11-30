@@ -213,8 +213,8 @@ namespace LoginAppFramework
         {
             using var context = new InventoryDbContext(SessionManager.CurrentUserConnectionString);
             var assets = context.Assets
+                .AsNoTracking()
                 .Include(a => a.Worker)
-                .Include(a => a.History)
                 .OrderBy(a => a.Id)
                 .ToList();
 
@@ -291,7 +291,6 @@ namespace LoginAppFramework
                     context.Assets
                         .AsNoTracking()
                         .Include(a => a.Worker)
-                        .Include(a => a.History)
                         .Where(a => batchIds.Contains(a.Id))
                         .ToList());
             }
@@ -332,24 +331,21 @@ namespace LoginAppFramework
             if (asset.Id > 0)
             {
                 var originalAsset = context.Assets
-                                        .Include(a => a.History)
-                                        .FirstOrDefault(a => a.Id == asset.Id);
+                    .FirstOrDefault(a => a.Id == asset.Id);
 
                 if (originalAsset != null)
                 {
                     context.Entry(originalAsset).CurrentValues.SetValues(asset);
                     originalAsset.WorkerId = asset.WorkerId;
 
-                    var entriesToDelete = originalAsset.History.Where(h_db => !asset.History.Any(h_ui => h_ui.Id == h_db.Id)).ToList();
-                    foreach (var entry in entriesToDelete)
+                    if (asset.History != null)
                     {
-                        context.AssignmentHistories.Remove(entry);
-                    }
-
-                    var entriesToAdd = asset.History.Where(h_ui => h_ui.Id == 0).ToList();
-                    foreach (var entry in entriesToAdd)
-                    {
-                        originalAsset.History.Add(entry);
+                        foreach (var entry in asset.History.Where(h => h.Id == 0))
+                        {
+                            entry.AssetId = originalAsset.Id;
+                            entry.Asset = null;
+                            context.AssignmentHistories.Add(entry);
+                        }
                     }
                 }
             }
@@ -482,7 +478,6 @@ namespace LoginAppFramework
                 // One preload query replaces the previous per-asset SELECT (N+1 pattern).
                 var existingAssets = assetIds.Any()
                     ? context.Assets
-                        .Include(a => a.History)
                         .Where(a => assetIds.Contains(a.Id))
                         .ToDictionary(a => a.Id)
                     : new Dictionary<int, Asset>();
@@ -509,8 +504,8 @@ namespace LoginAppFramework
                         foreach (var entry in asset.History.Where(h => h.Id == 0))
                         {
                             entry.AssetId = originalAsset.Id;
-                            entry.Asset = originalAsset;
-                            originalAsset.History.Add(entry);
+                            entry.Asset = null;
+                            context.AssignmentHistories.Add(entry);
                         }
                     }
                 }
