@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Threading;
 
 namespace LoginAppFramework
 {
@@ -15,7 +16,8 @@ namespace LoginAppFramework
         private static bool _isShuttingDown;
 
         private static bool IsCachedPage(Window window)
-            => window is DashboardWindow
+            => window is ShellWindow
+                or DashboardWindow
                 or AssetWindow
                 or WorkerListWindow
                 or HistoryLogWindow
@@ -78,29 +80,34 @@ namespace LoginAppFramework
                 nextWindow.Show();
 
             _currentWindow = nextWindow;
-            nextWindow.Activate();
 
-            if (loadedTcs != null)
+            if (Application.Current.MainWindow == null ||
+                ReferenceEquals(Application.Current.MainWindow, previousWindow))
             {
-                await loadedTcs.Task;
+                Application.Current.MainWindow = nextWindow;
             }
-            else
-            {
-                await RefreshCachedPageAsync(nextWindow);
-            }
+
+            nextWindow.Activate();
 
             if (previousWindow != null &&
                 !ReferenceEquals(previousWindow, nextWindow))
             {
                 if (IsCachedPage(previousWindow))
-                {
                     previousWindow.Hide();
-                }
                 else
-                {
                     previousWindow.Close();
-                }
             }
+
+            // Give WPF one render pass so the target page becomes visible
+            // before any refresh work starts.
+            await nextWindow.Dispatcher.InvokeAsync(
+                () => { },
+                DispatcherPriority.ContextIdle);
+
+            if (loadedTcs != null)
+                await loadedTcs.Task;
+            else
+                await RefreshCachedPageAsync(nextWindow);
 
             return nextWindow;
         }
@@ -161,7 +168,7 @@ namespace LoginAppFramework
 
         public static async Task GoToDashboard(
             Window callingWindow = null)
-            => await NavigateAsync<DashboardWindow>(callingWindow);
+            => await NavigateAsync<ShellWindow>(callingWindow);
 
         public static async Task GoToAssetWindow(
             Window callingWindow = null)
