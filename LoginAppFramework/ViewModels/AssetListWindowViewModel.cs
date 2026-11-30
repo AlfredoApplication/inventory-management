@@ -415,26 +415,29 @@ namespace LoginAppFramework
                 if (filters == null)
                     return;
 
-                filters.SearchText = SearchText ?? string.Empty;
-                filters.ShowOnlyUncategorized = ShowOnlyUncategorized;
-                filters.PurchaseDateStart = PurchaseDateStart;
-                filters.PurchaseDateEnd = PurchaseDateEnd;
-
-                foreach (var option in filters.StatusOptions)
-                    option.IsChecked = SelectedStatuses?.Contains(option.Value) == true;
-
-                foreach (var option in filters.DepartmentOptions)
-                    option.IsChecked = SelectedDepartments?.Contains(option.Value) == true;
-
-                foreach (string path in SelectedCategoryPaths ?? new List<string>())
-                    RestoreCategoryPath(filters.CategoryTree, path);
-
-                foreach (var pair in ColumnFilters ??
-                    new Dictionary<string, ColumnFilterSnapshot>())
+                filters.RunBatchUpdate(() =>
                 {
-                    if (filters.ColumnFilters.TryGetValue(pair.Key, out var filter))
-                        filter.RestoreSnapshot(pair.Value);
-                }
+                    filters.SearchText = SearchText ?? string.Empty;
+                    filters.ShowOnlyUncategorized = ShowOnlyUncategorized;
+                    filters.PurchaseDateStart = PurchaseDateStart;
+                    filters.PurchaseDateEnd = PurchaseDateEnd;
+
+                    foreach (var option in filters.StatusOptions)
+                        option.IsChecked = SelectedStatuses?.Contains(option.Value) == true;
+
+                    foreach (var option in filters.DepartmentOptions)
+                        option.IsChecked = SelectedDepartments?.Contains(option.Value) == true;
+
+                    foreach (string path in SelectedCategoryPaths ?? new List<string>())
+                        RestoreCategoryPath(filters.CategoryTree, path);
+
+                    foreach (var pair in ColumnFilters ??
+                        new Dictionary<string, ColumnFilterSnapshot>())
+                    {
+                        if (filters.ColumnFilters.TryGetValue(pair.Key, out var filter))
+                            filter.RestoreSnapshot(pair.Value);
+                    }
+                });
             }
 
             private static void CaptureSelectedCategoryPaths(
