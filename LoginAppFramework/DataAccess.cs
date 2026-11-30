@@ -547,60 +547,59 @@ namespace LoginAppFramework
             using var context =
                 new InventoryDbContext(SessionManager.CurrentUserConnectionString);
 
-            IQueryable<AuditHistoryRow> assetLogs =
-                context.AssetLogs
-                    .AsNoTracking()
-                    .Select(log => new AuditHistoryRow
-                    {
-                        IsAssignment = false,
-                        SourceId = log.Id,
-                        Timestamp = log.ChangeDate,
-                        Status = log.status,
-                        ChangedBy = log.ChangedBy,
-                        AssetId = null,
-                        AssetCode = log.VesaitinKodu,
-                        AssetName = log.VesaitinAdi,
-                        SerialNumber = log.ITAvadanliqlarininSeriyaNomresi,
-                        Category = log.Kateqoriya,
-                        AssignedWorker = log.TehkimOlunanEmekdas,
-                        Position = log.Vezifesi,
-                        Department = log.BolmeShobeDepartment,
-                        Location = log.YerleshmeYeri,
-                        Area = log.Erazi,
-                        ChangeDetails = log.ChangeDetails,
-                        AssignmentActionValue = null,
-                        FromWorkerName = null,
-                        ToWorkerName = null
-                    });
+            const string auditSql = @"
+                SELECT
+                    CAST(0 AS bit) AS IsAssignment,
+                    log.Id AS SourceId,
+                    log.ChangeDate AS [Timestamp],
+                    CAST(log.status AS nvarchar(max)) AS [Status],
+                    CAST(log.ChangedBy AS nvarchar(max)) AS ChangedBy,
+                    CAST(NULL AS int) AS AssetId,
+                    CAST(log.VesaitinKodu AS nvarchar(max)) AS AssetCode,
+                    CAST(log.VesaitinAdi AS nvarchar(max)) AS AssetName,
+                    CAST(log.ITAvadanliqlarininSeriyaNomresi AS nvarchar(max)) AS SerialNumber,
+                    CAST(log.Kateqoriya AS nvarchar(max)) AS Category,
+                    CAST(log.TehkimOlunanEmekdas AS nvarchar(max)) AS AssignedWorker,
+                    CAST(log.Vezifesi AS nvarchar(max)) AS Position,
+                    CAST(log.BolmeShobeDepartment AS nvarchar(max)) AS Department,
+                    CAST(log.YerleshmeYeri AS nvarchar(max)) AS Location,
+                    CAST(log.Erazi AS nvarchar(max)) AS Area,
+                    CAST(log.ChangeDetails AS nvarchar(max)) AS ChangeDetails,
+                    CAST(NULL AS int) AS AssignmentActionValue,
+                    CAST(NULL AS nvarchar(max)) AS FromWorkerName,
+                    CAST(NULL AS nvarchar(max)) AS ToWorkerName
+                FROM dbo.Assets_upd_del AS log
 
-            IQueryable<AuditHistoryRow> assignments =
-                context.AssignmentHistories
-                    .AsNoTracking()
-                    .Select(history => new AuditHistoryRow
-                    {
-                        IsAssignment = true,
-                        SourceId = history.Id,
-                        Timestamp = history.ChangeDate,
-                        Status = "Təhkimat",
-                        ChangedBy = history.ChangedBy,
-                        AssetId = history.AssetId,
-                        AssetCode = history.Asset.VesaitinKodu,
-                        AssetName = history.Asset.VesaitinAdi,
-                        SerialNumber = null,
-                        Category = null,
-                        AssignedWorker = null,
-                        Position = null,
-                        Department = null,
-                        Location = null,
-                        Area = null,
-                        ChangeDetails = null,
-                        AssignmentActionValue = (int?)history.Action,
-                        FromWorkerName = history.FromWorkerName,
-                        ToWorkerName = history.ToWorkerName
-                    });
+                UNION ALL
+
+                SELECT
+                    CAST(1 AS bit) AS IsAssignment,
+                    history.Id AS SourceId,
+                    history.ChangeDate AS [Timestamp],
+                    CAST(N'Təhkimat' AS nvarchar(max)) AS [Status],
+                    CAST(history.ChangedBy AS nvarchar(max)) AS ChangedBy,
+                    history.AssetId AS AssetId,
+                    CAST(asset.VesaitinKodu AS nvarchar(max)) AS AssetCode,
+                    CAST(asset.VesaitinAdi AS nvarchar(max)) AS AssetName,
+                    CAST(NULL AS nvarchar(max)) AS SerialNumber,
+                    CAST(NULL AS nvarchar(max)) AS Category,
+                    CAST(NULL AS nvarchar(max)) AS AssignedWorker,
+                    CAST(NULL AS nvarchar(max)) AS Position,
+                    CAST(NULL AS nvarchar(max)) AS Department,
+                    CAST(NULL AS nvarchar(max)) AS Location,
+                    CAST(NULL AS nvarchar(max)) AS Area,
+                    CAST(NULL AS nvarchar(max)) AS ChangeDetails,
+                    CAST(history.Action AS int) AS AssignmentActionValue,
+                    CAST(history.FromWorkerName AS nvarchar(max)) AS FromWorkerName,
+                    CAST(history.ToWorkerName AS nvarchar(max)) AS ToWorkerName
+                FROM dbo.AssignmentHistory AS history
+                LEFT JOIN dbo.Assets AS asset
+                    ON asset.Id = history.AssetId";
 
             IQueryable<AuditHistoryRow> rows =
-                assetLogs.Concat(assignments);
+                context.Set<AuditHistoryRow>()
+                    .FromSqlRaw(auditSql)
+                    .AsNoTracking();
 
             if (query.Date.HasValue)
             {
