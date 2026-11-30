@@ -18,23 +18,12 @@ namespace LoginAppFramework
 
         private WorkerViewModel _selectedWorker;
         private int? _workerIdToSelectOnLoad;
-        private DataGridPersonalizationController _gridPersonalization;
         private const string WorkerDetailWidthPreferenceKey = "workers-detail-panel-width";
         private const double WorkerDetailMinimumWidth = 420;
         private const double WorkerListMinimumWidth = 420;
 
         private bool isDetailPanelOpen;
         private double? _preferredDetailPanelWidth;
-
-        private static readonly IReadOnlyDictionary<string, string> WorkerColumnLabels =
-            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-            {
-                ["Name"] = "Tam Ad",
-                ["Position"] = "Vəzifə",
-                ["Department"] = "Departament",
-                ["IsActive"] = "Status",
-                ["AssignedAssetsCount"] = "Vəsaitlər"
-            };
 
         public WorkerListWindow()
         {
@@ -49,11 +38,6 @@ namespace LoginAppFramework
             };
             _selectionTimer.Tick += SelectionTimer_Tick;
 
-            _gridPersonalization = new DataGridPersonalizationController(
-                WorkersDataGrid,
-                ColumnsButton,
-                "workers-grid",
-                WorkerColumnLabels);
         }
 
         private async void Window_Loaded(object _, RoutedEventArgs e)
