@@ -298,10 +298,26 @@ namespace LoginAppFramework
             return assets.OrderBy(a => a.Id).ToList();
         }
 
+        public static List<AssignmentHistoryEntry> GetAssignmentHistoryForAsset(int assetId)
+        {
+            if (assetId <= 0)
+                return new List<AssignmentHistoryEntry>();
+
+            using var context =
+                new InventoryDbContext(SessionManager.CurrentUserConnectionString);
+
+            return context.AssignmentHistories
+                .AsNoTracking()
+                .Where(h => h.AssetId == assetId)
+                .OrderByDescending(h => h.ChangeDate)
+                .ToList();
+        }
+
         public static List<AssignmentHistoryEntry> GetAssignmentHistoryEntries()
         {
             using var context = new InventoryDbContext(SessionManager.CurrentUserConnectionString);
             return context.AssignmentHistories
+                .AsNoTracking()
                 .Include(h => h.Asset)
                 .ToList();
         }
