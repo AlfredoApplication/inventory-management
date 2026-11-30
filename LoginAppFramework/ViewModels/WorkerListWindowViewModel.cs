@@ -118,16 +118,18 @@ namespace LoginAppFramework
                 .ToHashSet(StringComparer.OrdinalIgnoreCase)
                 ?? new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-            Filters = new WorkerFilterViewModel(allWorkers)
-            {
-                SearchText = previousSearch ?? string.Empty
-            };
+            Filters = new WorkerFilterViewModel(allWorkers);
 
-            foreach (var option in Filters.DepartmentOptions)
+            Filters.RunBatchUpdate(() =>
             {
-                if (selectedDepartments.Contains(option.Value))
-                    option.IsChecked = true;
-            }
+                Filters.SearchText = previousSearch ?? string.Empty;
+
+                foreach (var option in Filters.DepartmentOptions)
+                {
+                    if (selectedDepartments.Contains(option.Value))
+                        option.IsChecked = true;
+                }
+            });
 
             ApplyFilters();
         }
