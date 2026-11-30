@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace LoginAppFramework
@@ -19,20 +20,21 @@ namespace LoginAppFramework
     {
         private const int PageSize = 100;
         private readonly IAuditService _auditService;
-        private readonly List<HistoryLogViewModel> _allEntries = new();
-        private List<HistoryLogViewModel> _filteredEntries = new();
 
         private string _searchText = string.Empty;
         private string _selectedAction;
         private DateTime? _selectedDate;
         private int _currentPage = 1;
         private int _totalPages = 1;
+        private int _filteredCount;
         private bool _hasRestorableItems;
         private int _selectedRestoreCount;
+        private int _loadGeneration;
 
         public event PropertyChangedEventHandler PropertyChanged;
 
         public ObservableCollection<HistoryLogViewModel> PagedEntries { get; } = new();
+
         public ObservableCollection<string> ActionTypes { get; } = new()
         {
             "Bütün Əməliyyatlar",
@@ -47,10 +49,12 @@ namespace LoginAppFramework
             get => _searchText;
             set
             {
+                value ??= string.Empty;
                 if (_searchText == value) return;
-                _searchText = value ?? string.Empty;
+
+                _searchText = value;
                 OnPropertyChanged();
-                ApplyFilters();
+                QueueFilterReload();
             }
         }
 
@@ -60,9 +64,10 @@ namespace LoginAppFramework
             set
             {
                 if (_selectedAction == value) return;
+
                 _selectedAction = value;
                 OnPropertyChanged();
-                ApplyFilters();
+                QueueFilterReload();
             }
         }
 
@@ -72,9 +77,10 @@ namespace LoginAppFramework
             set
             {
                 if (_selectedDate == value) return;
+
                 _selectedDate = value;
                 OnPropertyChanged();
-                ApplyFilters();
+                QueueFilterReload();
             }
         }
 
@@ -84,6 +90,7 @@ namespace LoginAppFramework
             private set
             {
                 if (_currentPage == value) return;
+
                 _currentPage = value;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(PageInfo));
@@ -98,6 +105,7 @@ namespace LoginAppFramework
             private set
             {
                 if (_totalPages == value) return;
+
                 _totalPages = value;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(PageInfo));
@@ -106,10 +114,11 @@ namespace LoginAppFramework
             }
         }
 
-        public int FilteredCount => _filteredEntries.Count;
+        public int FilteredCount => _filteredCount;
         public bool HasResults => FilteredCount > 0;
         public string CountText => $"{FilteredCount} qeyd";
-        public string PageInfo => $"Səhifə {CurrentPage} / {TotalPages} ({FilteredCount} qeyd)";
+        public string PageInfo =>
+            $"Səhifə {CurrentPage} / {TotalPages} ({FilteredCount} qeyd)";
         public bool CanGoPrevious => CurrentPage > 1;
         public bool CanGoNext => CurrentPage < TotalPages;
 
@@ -137,43 +146,27 @@ namespace LoginAppFramework
             }
         }
 
-        public string SelectedRestoreCountText => $"{SelectedRestoreCount} seçilib";
-        public bool CanRestoreSelected => SelectedRestoreCount > 0;
+        public string SelectedRestoreCountText =>
+            $"{SelectedRestoreCount} seçilib";
 
-        public HistoryLogWindowViewModel(IAuditService auditService = null)
+        public bool CanRestoreSelected =>
+            SelectedRestoreCount > 0;
+
+        public HistoryLogWindowViewModel(
+            IAuditService auditService = null)
         {
-            _auditService = auditService ?? AppServices.Audit;
+            _auditService =
+                auditService ?? AppServices.Audit;
+
             _selectedAction = ActionTypes[0];
         }
 
-        public async Task LoadAsync()
-        {
-            var data = await Task.Run(() =>
-            {
-                var assetLogs = _auditService.GetAssetLogs();
-                var assignmentHistory = _auditService.GetAssignmentHistory();
-                var existingAssetCodes = _auditService.GetCurrentAssetCodes();
+        public Task LoadAsync()
+            => LoadPageAsync(
+                resetPage: true,
+                incrementGeneration: true);
 
-                var assetLogViewModels = assetLogs.Select(log =>
-                    new HistoryLogViewModel(
-                        log,
-                        string.IsNullOrWhiteSpace(log.VesaitinKodu) ||
-                        !existingAssetCodes.Contains(log.VesaitinKodu)));
-
-                var assignmentViewModels = assignmentHistory
-                    .Where(h => h.Asset != null)
-                    .Select(h => new HistoryLogViewModel(h, h.Asset.Name));
-
-                return assetLogViewModels
-                    .Concat(assignmentViewModels)
-                    .OrderByDescending(vm => vm.Timestamp)
-                    .ToList();
-            });
-
-            ReplaceEntries(data);
-        }
-
-        public void ClearFilters()
+        public async Task ClearFiltersAsync()
         {
             _searchText = string.Empty;
             _selectedAction = ActionTypes[0];
@@ -183,49 +176,62 @@ namespace LoginAppFramework
             OnPropertyChanged(nameof(SelectedAction));
             OnPropertyChanged(nameof(SelectedDate));
 
-            ApplyFilters();
+            await LoadPageAsync(
+                resetPage: true,
+                incrementGeneration: true);
         }
 
-        public void GoToPreviousPage()
-        {
-            if (!CanGoPrevious) return;
-            CurrentPage--;
-            UpdatePage();
-        }
+        public Task GoToPreviousPageAsync()
+            => CanGoPrevious
+                ? GoToPageAsync(CurrentPage - 1)
+                : Task.CompletedTask;
 
-        public void GoToNextPage()
-        {
-            if (!CanGoNext) return;
-            CurrentPage++;
-            UpdatePage();
-        }
+        public Task GoToNextPageAsync()
+            => CanGoNext
+                ? GoToPageAsync(CurrentPage + 1)
+                : Task.CompletedTask;
 
-        public void GoToPage(int page)
+        public Task GoToPageAsync(int page)
         {
-            if (page < 1 || page > TotalPages || page == CurrentPage) return;
+            if (page < 1 ||
+                page > TotalPages ||
+                page == CurrentPage)
+            {
+                return Task.CompletedTask;
+            }
+
             CurrentPage = page;
-            UpdatePage();
+
+            return LoadPageAsync(
+                resetPage: false,
+                incrementGeneration: true);
         }
 
         public void SelectAllRestorable(bool selected)
         {
-            foreach (var item in _filteredEntries.Where(v => v.CanRestore))
-            {
+            foreach (var item in PagedEntries.Where(v => v.CanRestore))
                 item.IsSelected = selected;
-            }
 
             UpdateRestoreState();
         }
 
-        public IReadOnlyList<HistoryLogViewModel> GetSelectedRestoreEntries()
-            => _allEntries
-                .Where(v => v.CanRestore && v.IsSelected && v.Log != null)
+        public IReadOnlyList<HistoryLogViewModel>
+            GetSelectedRestoreEntries()
+            => PagedEntries
+                .Where(v =>
+                    v.CanRestore &&
+                    v.IsSelected &&
+                    v.Log != null)
                 .ToList();
 
-        public async Task<AuditRestoreBatchResult> RestoreSelectedAsync()
+        public async Task<AuditRestoreBatchResult>
+            RestoreSelectedAsync()
         {
-            var selected = GetSelectedRestoreEntries();
-            if (selected.Count == 0) return new AuditRestoreBatchResult();
+            var selected =
+                GetSelectedRestoreEntries();
+
+            if (selected.Count == 0)
+                return new AuditRestoreBatchResult();
 
             var result = await Task.Run(() =>
             {
@@ -236,13 +242,19 @@ namespace LoginAppFramework
                 {
                     try
                     {
-                        var restore = _auditService.RestoreDeletedAsset(item.Log);
-                        if (restore.Success) success++;
-                        else failures.Add(restore.Message);
+                        var restore =
+                            _auditService.RestoreDeletedAsset(
+                                item.Log);
+
+                        if (restore.Success)
+                            success++;
+                        else
+                            failures.Add(restore.Message);
                     }
                     catch (Exception ex)
                     {
-                        failures.Add($"{item.Log.VesaitinKodu}: {ex.Message}");
+                        failures.Add(
+                            $"{item.Log.VesaitinKodu}: {ex.Message}");
                     }
                 }
 
@@ -254,98 +266,140 @@ namespace LoginAppFramework
                 };
             });
 
-            await LoadAsync();
+            await LoadPageAsync(
+                resetPage: false,
+                incrementGeneration: true);
+
             return result;
         }
 
-        private void ReplaceEntries(IEnumerable<HistoryLogViewModel> entries)
+        private async void QueueFilterReload()
         {
-            foreach (var item in _allEntries)
+            int generation =
+                Interlocked.Increment(ref _loadGeneration);
+
+            try
             {
-                item.PropertyChanged -= HistoryItem_PropertyChanged;
+                await Task.Delay(75);
+
+                if (generation !=
+                    Volatile.Read(ref _loadGeneration))
+                {
+                    return;
+                }
+
+                await LoadPageAsync(
+                    resetPage: true,
+                    incrementGeneration: false,
+                    expectedGeneration: generation);
             }
-
-            _allEntries.Clear();
-            _allEntries.AddRange(entries);
-
-            foreach (var item in _allEntries)
+            catch (Exception ex)
             {
-                item.PropertyChanged += HistoryItem_PropertyChanged;
+                DiagnosticService.Log(
+                    "History",
+                    "Audit history filter reload failed.",
+                    ex);
             }
-
-            ApplyFilters();
         }
 
-        private void HistoryItem_PropertyChanged(object sender, PropertyChangedEventArgs e)
+        private async Task LoadPageAsync(
+            bool resetPage,
+            bool incrementGeneration,
+            int? expectedGeneration = null)
         {
-            if (e.PropertyName == nameof(HistoryLogViewModel.IsSelected))
+            int generation = expectedGeneration ??
+                (incrementGeneration
+                    ? Interlocked.Increment(ref _loadGeneration)
+                    : Volatile.Read(ref _loadGeneration));
+
+            if (resetPage)
+                CurrentPage = 1;
+
+            var query = new AuditHistoryQuery
             {
-                UpdateRestoreState();
+                SearchText = SearchText,
+                Action = SelectedAction,
+                Date = SelectedDate,
+                Page = CurrentPage,
+                PageSize = PageSize
+            };
+
+            var page =
+                await _auditService.GetHistoryPageAsync(query);
+
+            if (generation !=
+                Volatile.Read(ref _loadGeneration))
+            {
+                return;
             }
+
+            ReplacePage(page);
         }
 
-        private void ApplyFilters()
+        private void ReplacePage(
+            AuditHistoryPage page)
         {
-            IEnumerable<HistoryLogViewModel> filtered = _allEntries;
+            foreach (var item in PagedEntries)
+                item.PropertyChanged -=
+                    HistoryItem_PropertyChanged;
 
-            if (SelectedDate.HasValue)
+            PagedEntries.Clear();
+
+            foreach (var item in page.Entries)
             {
-                var date = SelectedDate.Value.Date;
-                filtered = filtered.Where(e => e.Timestamp.Date == date);
+                item.PropertyChanged +=
+                    HistoryItem_PropertyChanged;
+
+                PagedEntries.Add(item);
             }
 
-            if (!string.IsNullOrWhiteSpace(SelectedAction) &&
-                SelectedAction != ActionTypes[0])
-            {
-                filtered = filtered.Where(entry =>
-                    SelectedAction == "Təhkimat"
-                        ? entry.Status == "Təhkimat"
-                        : entry.Status == SelectedAction);
-            }
+            _filteredCount = page.TotalCount;
 
-            if (!string.IsNullOrWhiteSpace(SearchText))
-            {
-                filtered = filtered.Where(entry =>
-                    entry.Description?.Contains(SearchText, StringComparison.OrdinalIgnoreCase) ?? false);
-            }
+            int totalPages = Math.Max(
+                1,
+                (int)Math.Ceiling(
+                    (double)page.TotalCount /
+                    Math.Max(1, page.PageSize)));
 
-            _filteredEntries = filtered.ToList();
-            CurrentPage = 1;
-            TotalPages = Math.Max(1, (int)Math.Ceiling((double)_filteredEntries.Count / PageSize));
+            CurrentPage = Math.Max(1, page.Page);
+            TotalPages = totalPages;
 
             OnPropertyChanged(nameof(FilteredCount));
             OnPropertyChanged(nameof(HasResults));
             OnPropertyChanged(nameof(CountText));
             OnPropertyChanged(nameof(PageInfo));
+            OnPropertyChanged(nameof(CanGoPrevious));
+            OnPropertyChanged(nameof(CanGoNext));
 
-            UpdatePage();
             UpdateRestoreState();
         }
 
-        private void UpdatePage()
+        private void HistoryItem_PropertyChanged(
+            object sender,
+            PropertyChangedEventArgs e)
         {
-            if (CurrentPage > TotalPages) CurrentPage = TotalPages;
-
-            PagedEntries.Clear();
-            foreach (var entry in _filteredEntries
-                .Skip((CurrentPage - 1) * PageSize)
-                .Take(PageSize))
+            if (e.PropertyName ==
+                nameof(HistoryLogViewModel.IsSelected))
             {
-                PagedEntries.Add(entry);
+                UpdateRestoreState();
             }
-
-            OnPropertyChanged(nameof(PageInfo));
-            OnPropertyChanged(nameof(CanGoPrevious));
-            OnPropertyChanged(nameof(CanGoNext));
         }
 
         private void UpdateRestoreState()
         {
-            HasRestorableItems = _allEntries.Any(v => v.CanRestore);
-            SelectedRestoreCount = _allEntries.Count(v => v.CanRestore && v.IsSelected);
+            HasRestorableItems =
+                PagedEntries.Any(v => v.CanRestore);
+
+            SelectedRestoreCount =
+                PagedEntries.Count(v =>
+                    v.CanRestore &&
+                    v.IsSelected);
         }
 
-        private void OnPropertyChanged([CallerMemberName] string propertyName = null)
-            => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        private void OnPropertyChanged(
+            [CallerMemberName] string propertyName = null)
+            => PropertyChanged?.Invoke(
+                this,
+                new PropertyChangedEventArgs(propertyName));
     }
 }
