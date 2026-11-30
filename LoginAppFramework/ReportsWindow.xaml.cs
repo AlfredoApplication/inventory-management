@@ -13,7 +13,8 @@ namespace LoginAppFramework
     public partial class ReportsWindow : Window
     {
         private List<Asset> _allAssets = new();
-        private List<Asset> _currentResults = new();
+        private readonly RangeObservableCollection<Asset> _currentResults = new();
+        private bool _suppressFilterEvents;
         private ReportQuery _currentQuery = new();
 
         public ReportsWindow()
@@ -27,9 +28,21 @@ namespace LoginAppFramework
         {
             _allAssets = AppData.GetAssets();
 
-            AlertService.Refresh(_allAssets);
+            AlertService.RefreshIfNeeded(
+                _allAssets,
+                AppData.Revision);
 
-            PopulateFilterOptions();
+            PreviewDataGrid.ItemsSource = _currentResults;
+
+            _suppressFilterEvents = true;
+            try
+            {
+                PopulateFilterOptions();
+            }
+            finally
+            {
+                _suppressFilterEvents = false;
+            }
 
             PurchaseDateFromSelector.SelectedDateChanged +=
                 DateFilterChanged;
@@ -82,7 +95,7 @@ namespace LoginAppFramework
             object sender,
             RoutedEventArgs e)
         {
-            if (!IsLoaded)
+            if (!IsLoaded || _suppressFilterEvents)
                 return;
 
             ApplyFilters();
@@ -131,8 +144,7 @@ namespace LoginAppFramework
                 StatusTextBlock.Text =
                     "Başlanğıc tarixi son tarixdən böyük ola bilməz.";
 
-                _currentResults = new List<Asset>();
-                PreviewDataGrid.ItemsSource = _currentResults;
+                _currentResults.ReplaceAll(Array.Empty<Asset>());
                 UpdateResultState();
                 return;
             }
@@ -148,15 +160,13 @@ namespace LoginAppFramework
                     CategoryComboBox.SelectedItem?.ToString()
             };
 
-            _currentResults = ReportCenterService
+            var results = ReportCenterService
                 .FilterAssets(
                     _allAssets,
                     _currentQuery,
-                    AlertService.CurrentAlerts)
-                .ToList();
+                    AlertService.CurrentAlerts);
 
-            PreviewDataGrid.ItemsSource =
-                _currentResults;
+            _currentResults.ReplaceAll(results);
 
             UpdateResultState();
         }
@@ -221,10 +231,19 @@ namespace LoginAppFramework
             object sender,
             RoutedEventArgs e)
         {
-            PurchaseDateFromSelector.SelectedDate = null;
-            PurchaseDateToSelector.SelectedDate = null;
-            DepartmentComboBox.SelectedIndex = 0;
-            CategoryComboBox.SelectedIndex = 0;
+            _suppressFilterEvents = true;
+            try
+            {
+                PurchaseDateFromSelector.SelectedDate = null;
+                PurchaseDateToSelector.SelectedDate = null;
+                DepartmentComboBox.SelectedIndex = 0;
+                CategoryComboBox.SelectedIndex = 0;
+            }
+            finally
+            {
+                _suppressFilterEvents = false;
+            }
+
             ApplyFilters();
         }
 
@@ -447,39 +466,47 @@ namespace LoginAppFramework
         private void ApplyQueryToControls(
             ReportQuery query)
         {
-            foreach (var radio in
-                FindVisualChildren<RadioButton>(this)
-                    .Where(radio =>
-                        radio.GroupName == "ReportKind"))
+            _suppressFilterEvents = true;
+            try
             {
-                radio.IsChecked =
-                    string.Equals(
-                        radio.Tag?.ToString(),
-                        query.Kind.ToString(),
-                        StringComparison.OrdinalIgnoreCase);
+                foreach (var radio in
+                    FindVisualChildren<RadioButton>(this)
+                        .Where(radio =>
+                            radio.GroupName == "ReportKind"))
+                {
+                    radio.IsChecked =
+                        string.Equals(
+                            radio.Tag?.ToString(),
+                            query.Kind.ToString(),
+                            StringComparison.OrdinalIgnoreCase);
+                }
+
+                PurchaseDateFromSelector.SelectedDate =
+                    query.PurchaseDateFrom;
+
+                PurchaseDateToSelector.SelectedDate =
+                    query.PurchaseDateTo;
+
+                DepartmentComboBox.SelectedItem =
+                    string.IsNullOrWhiteSpace(query.Department)
+                        ? "Hamısı"
+                        : query.Department;
+
+                if (DepartmentComboBox.SelectedIndex < 0)
+                    DepartmentComboBox.SelectedIndex = 0;
+
+                CategoryComboBox.SelectedItem =
+                    string.IsNullOrWhiteSpace(query.Category)
+                        ? "Hamısı"
+                        : query.Category;
+
+                if (CategoryComboBox.SelectedIndex < 0)
+                    CategoryComboBox.SelectedIndex = 0;
             }
-
-            PurchaseDateFromSelector.SelectedDate =
-                query.PurchaseDateFrom;
-
-            PurchaseDateToSelector.SelectedDate =
-                query.PurchaseDateTo;
-
-            DepartmentComboBox.SelectedItem =
-                string.IsNullOrWhiteSpace(query.Department)
-                    ? "Hamısı"
-                    : query.Department;
-
-            if (DepartmentComboBox.SelectedIndex < 0)
-                DepartmentComboBox.SelectedIndex = 0;
-
-            CategoryComboBox.SelectedItem =
-                string.IsNullOrWhiteSpace(query.Category)
-                    ? "Hamısı"
-                    : query.Category;
-
-            if (CategoryComboBox.SelectedIndex < 0)
-                CategoryComboBox.SelectedIndex = 0;
+            finally
+            {
+                _suppressFilterEvents = false;
+            }
 
             ApplyFilters();
         }
