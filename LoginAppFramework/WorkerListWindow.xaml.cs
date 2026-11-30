@@ -318,6 +318,7 @@ namespace LoginAppFramework
                 .ToHashSet();
 
             _viewModel.Refresh();
+            _lastDataRevision = AppData.Revision;
 
             if (selectedIds.Count == 0)
             {
