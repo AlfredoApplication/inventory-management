@@ -213,7 +213,6 @@ namespace LoginAppFramework
         {
             using var context = new InventoryDbContext(SessionManager.CurrentUserConnectionString);
             var assets = context.Assets
-                .AsNoTracking()
                 .Include(a => a.Worker)
                 .OrderBy(a => a.Id)
                 .ToList();
