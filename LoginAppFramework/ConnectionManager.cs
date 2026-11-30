@@ -11,6 +11,9 @@ namespace LoginAppFramework
         public static string DynamicConnectionString { get; private set; }
         public static bool IsConfigured { get; private set; }
 
+        private const string LegacyServerAddress = "192.168.50.169";
+        private const string CurrentServerAddress = "10.145.13.33";
+
         private static readonly string AppDataFolder =
             Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
@@ -147,7 +150,7 @@ namespace LoginAppFramework
         {
             var builder = new SqlConnectionStringBuilder
             {
-                DataSource = server,
+                DataSource = NormalizeServerAddress(server),
                 UserID = username,
                 Password = password,
                 InitialCatalog = "InventoryDB",
@@ -157,6 +160,47 @@ namespace LoginAppFramework
             };
 
             return builder.ConnectionString;
+        }
+
+        private static string NormalizeServerAddress(string server)
+        {
+            if (string.IsNullOrWhiteSpace(server))
+                return server;
+
+            string trimmedServer = server.Trim();
+
+            if (string.Equals(
+                    trimmedServer,
+                    LegacyServerAddress,
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                return CurrentServerAddress;
+            }
+
+            if (trimmedServer.StartsWith(
+                    LegacyServerAddress + ",",
+                    StringComparison.OrdinalIgnoreCase) ||
+                trimmedServer.StartsWith(
+                    LegacyServerAddress + "\\",
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                return CurrentServerAddress +
+                    trimmedServer.Substring(LegacyServerAddress.Length);
+            }
+
+            const string TcpPrefix = "tcp:";
+
+            if (trimmedServer.StartsWith(
+                    TcpPrefix + LegacyServerAddress,
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                return TcpPrefix +
+                    CurrentServerAddress +
+                    trimmedServer.Substring(
+                        (TcpPrefix + LegacyServerAddress).Length);
+            }
+
+            return trimmedServer;
         }
     }
 }
