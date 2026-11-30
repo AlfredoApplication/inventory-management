@@ -15,6 +15,8 @@ namespace LoginAppFramework
         private readonly IAssetService _assetService;
         private readonly IAssetExcelService _excelService;
         private AssetFilterViewModel _filters;
+        private HashSet<string> _validCategories =
+            new(StringComparer.OrdinalIgnoreCase);
 
         public event PropertyChangedEventHandler PropertyChanged;
 
@@ -26,8 +28,8 @@ namespace LoginAppFramework
             _excelService = excelService ?? AppServices.AssetExcel;
         }
 
-        public ObservableCollection<AssetCheckableViewModel> VisibleAssets { get; } = new();
-        public ObservableCollection<string> ActiveFilterTags { get; } = new();
+        public RangeObservableCollection<AssetCheckableViewModel> VisibleAssets { get; } = new();
+        public RangeObservableCollection<string> ActiveFilterTags { get; } = new();
 
         public AssetFilterViewModel Filters
         {
@@ -86,6 +88,10 @@ namespace LoginAppFramework
 
             _workers.Clear();
             _workers.AddRange(AppData.GetWorkers());
+
+            _validCategories = AppData
+                .GetDeviceCategories()
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
             Filters = new AssetFilterViewModel();
             BuildColumnFilters();
@@ -220,13 +226,11 @@ namespace LoginAppFramework
             IEnumerable<AssetCheckableViewModel> filtered = _allAssets
                 .Where(vm => vm.Asset.Status != "Arxivdə");
 
-            var validCategories = AppData.GetDeviceCategories().ToHashSet();
-
             if (Filters.ShowOnlyUncategorized)
             {
                 filtered = filtered.Where(vm =>
                     string.IsNullOrEmpty(vm.Asset.Kateqoriya) ||
-                    !validCategories.Contains(vm.Asset.Kateqoriya));
+                    !_validCategories.Contains(vm.Asset.Kateqoriya));
             }
             else
             {
@@ -287,9 +291,7 @@ namespace LoginAppFramework
 
             var results = filtered.ToList();
 
-            VisibleAssets.Clear();
-            foreach (var item in results)
-                VisibleAssets.Add(item);
+            VisibleAssets.ReplaceAll(results);
 
             RebuildActiveFilterTags();
 
@@ -320,20 +322,20 @@ namespace LoginAppFramework
 
         private void RebuildActiveFilterTags()
         {
-            ActiveFilterTags.Clear();
+            var tags = new List<string>();
 
             if (!string.IsNullOrWhiteSpace(Filters.SearchText))
-                ActiveFilterTags.Add($"Axtarış: '{Filters.SearchText}'");
+                tags.Add($"Axtarış: '{Filters.SearchText}'");
 
             if (Filters.ShowOnlyUncategorized)
             {
-                ActiveFilterTags.Add("Kateqoriya: Yalnız Təyin Edilməmişlər");
+                tags.Add("Kateqoriya: Yalnız Təyin Edilməmişlər");
             }
             else
             {
                 var categories = Filters.GetSelectedCategories();
                 if (categories.Count > 0)
-                    ActiveFilterTags.Add($"Kateqoriya: {string.Join(", ", categories)}");
+                    tags.Add($"Kateqoriya: {string.Join(", ", categories)}");
             }
 
             var statuses = Filters.StatusOptions
@@ -342,7 +344,7 @@ namespace LoginAppFramework
                 .ToList();
 
             if (statuses.Count > 0)
-                ActiveFilterTags.Add($"Status: {string.Join(", ", statuses)}");
+                tags.Add($"Status: {string.Join(", ", statuses)}");
 
             var departments = Filters.DepartmentOptions
                 .Where(o => o.IsChecked)
@@ -350,7 +352,9 @@ namespace LoginAppFramework
                 .ToList();
 
             if (departments.Count > 0)
-                ActiveFilterTags.Add($"Departament: {string.Join(", ", departments)}");
+                tags.Add($"Departament: {string.Join(", ", departments)}");
+
+            ActiveFilterTags.ReplaceAll(tags);
         }
 
         private static bool Contains(
