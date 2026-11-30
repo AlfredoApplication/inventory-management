@@ -108,7 +108,7 @@
                                 <RadioButton x:Name="AllFilterButton" Content="Bütün İşçilər" GroupName="StatusFilter" Margin="0,5,0,0"
                                              IsChecked="{Binding DataContext.IsAllFilterSelected, RelativeSource={RelativeSource AncestorType=Window}, Mode=TwoWay}"/>
                                 <TextBlock Text="Ada görə Axtarış" Style="{StaticResource FilterHeader}"/>
-                                <TextBox x:Name="SearchBox" Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Tag="Axtarış..."/>
+                                <TextBox x:Name="SearchBox" Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Delay=250}" Tag="Axtarış..."/>
                                 <Expander Header="Departament" IsExpanded="True" Margin="0,15,0,0">
                                     <ItemsControl ItemsSource="{Binding DepartmentOptions}" Margin="10,5,0,0">
                                         <ItemsControl.ItemTemplate>
