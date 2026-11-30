@@ -1,12 +1,19 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 
 namespace LoginAppFramework
 {
     public static class AppData
     {
         private static readonly object CacheLock = new();
+        private static long _revision;
+
+        public static long Revision => Interlocked.Read(ref _revision);
+
+        private static void MarkChanged()
+            => Interlocked.Increment(ref _revision);
 
         private static List<Asset> _assets;
         private static List<Asset> _deletedAssets;
@@ -125,6 +132,8 @@ namespace LoginAppFramework
                 RebuildWorkerDepartmentsUnsafe();
                 RelinkAllAssetWorkersUnsafe();
             }
+
+            MarkChanged();
         }
 
         public static void RefreshWorkersFromDatabase()
@@ -137,6 +146,8 @@ namespace LoginAppFramework
                 RebuildWorkerDepartmentsUnsafe();
                 RelinkAllAssetWorkersUnsafe();
             }
+
+            MarkChanged();
         }
 
         public static void RefreshAssets(IEnumerable<int> assetIds)
@@ -153,6 +164,8 @@ namespace LoginAppFramework
             {
                 UpsertAssetsUnsafe(refreshedAssets);
             }
+
+            MarkChanged();
         }
 
         public static void ClearData()
@@ -170,6 +183,8 @@ namespace LoginAppFramework
                 _categoryDefaultLifecycles = null;
                 _hierarchicalCategories = null;
             }
+
+            MarkChanged();
         }
 
         public static List<Asset> GetAssets()
@@ -297,6 +312,8 @@ namespace LoginAppFramework
                 RebuildWorkerDepartmentsUnsafe();
                 RelinkAssetsForWorkerUnsafe(refreshedWorker.Id);
             }
+
+            MarkChanged();
         }
 
         public static void DeleteAndRefreshWorker(Worker worker)
@@ -315,6 +332,8 @@ namespace LoginAppFramework
                 RebuildWorkerDepartmentsUnsafe();
                 UpsertAssetsUnsafe(refreshedAssets);
             }
+
+            MarkChanged();
         }
 
         public static int BulkSetWorkersActiveState(IEnumerable<int> workerIds, bool isActive)
@@ -340,6 +359,9 @@ namespace LoginAppFramework
                 }
             }
 
+            if (affectedRows > 0)
+                MarkChanged();
+
             return affectedRows;
         }
 
@@ -353,6 +375,8 @@ namespace LoginAppFramework
                 _assets?.RemoveAll(a => idSet.Contains(a.Id));
                 _deletedAssets?.RemoveAll(a => idSet.Contains(a.Id));
             }
+
+            MarkChanged();
         }
 
         private static void UpsertAssetsUnsafe(IEnumerable<Asset> assets)
