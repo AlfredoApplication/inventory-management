@@ -45,7 +45,6 @@ namespace LoginAppFramework
             _assetIdToSelectOnLoad = assetIdToSelect > 0 ? assetIdToSelect : null;
             _selectionTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
             _selectionTimer.Tick += SelectionTimer_Tick;
-            InitializeGridPersonalization();
         }
 
         private async void Window_Loaded(object _, RoutedEventArgs e)
