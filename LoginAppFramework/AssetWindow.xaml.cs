@@ -23,6 +23,8 @@ namespace LoginAppFramework
         private readonly DispatcherTimer _selectionTimer;
         private bool _suppressSelectionChange;
         private long _lastDataRevision = -1;
+        private readonly Dictionary<int, List<AssignmentHistoryEntry>> _historyCache = new();
+        private readonly HashSet<int> _historyLoadsInFlight = new();
 
         public AssetWindow()
         {
@@ -599,6 +601,9 @@ namespace LoginAppFramework
 
         private void RefreshDataAndSelection(int? assetIdToSelect = null)
         {
+            if (assetIdToSelect.HasValue)
+                _historyCache.Remove(assetIdToSelect.Value);
+
             _viewModel.Refresh();
             InitializeColumnFilters();
             _lastDataRevision = AppData.Revision;
@@ -1106,7 +1111,51 @@ namespace LoginAppFramework
         }
 
 
-        private void UpdateDetailView() => AssetDetailControl.DisplayAsset(_selectedAssetVM?.Asset, _viewModel.Workers.ToList());
+        private async void UpdateDetailView()
+        {
+            var asset = _selectedAssetVM?.Asset;
+            AssetDetailControl.DisplayAsset(asset, _viewModel.Workers.ToList());
+
+            if (asset == null || asset.Id <= 0)
+                return;
+
+            if (_historyCache.TryGetValue(asset.Id, out var cachedHistory))
+            {
+                asset.History = cachedHistory.ToList();
+                AssetDetailControl.DisplayAsset(asset, _viewModel.Workers.ToList());
+                return;
+            }
+
+            if (!_historyLoadsInFlight.Add(asset.Id))
+                return;
+
+            try
+            {
+                var history = await Task.Run(
+                    () => DataAccess.GetAssignmentHistoryForAsset(asset.Id));
+
+                _historyCache[asset.Id] = history;
+
+                if (_selectedAssetVM?.Asset.Id == asset.Id)
+                {
+                    _selectedAssetVM.Asset.History = history.ToList();
+                    AssetDetailControl.DisplayAsset(
+                        _selectedAssetVM.Asset,
+                        _viewModel.Workers.ToList());
+                }
+            }
+            catch (Exception ex)
+            {
+                DiagnosticService.Log(
+                    "AssetHistory",
+                    $"Assignment history could not be loaded for asset {asset.Id}.",
+                    ex);
+            }
+            finally
+            {
+                _historyLoadsInFlight.Remove(asset.Id);
+            }
+        }
 
         public void NavigateToAsset(int assetId)
         {
