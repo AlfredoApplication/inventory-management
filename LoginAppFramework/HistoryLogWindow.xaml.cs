@@ -127,19 +127,23 @@ namespace LoginAppFramework
             return button;
         }
 
-        private void PageButton_Click(object sender, RoutedEventArgs e)
+        private async void PageButton_Click(
+            object sender,
+            RoutedEventArgs e)
         {
             if (sender is Button { Tag: int pageNumber })
-            {
-                _viewModel.GoToPage(pageNumber);
-            }
+                await _viewModel.GoToPageAsync(pageNumber);
         }
 
-        private void PrevButton_Click(object sender, RoutedEventArgs e)
-            => _viewModel.GoToPreviousPage();
+        private async void PrevButton_Click(
+            object sender,
+            RoutedEventArgs e)
+            => await _viewModel.GoToPreviousPageAsync();
 
-        private void NextButton_Click(object sender, RoutedEventArgs e)
-            => _viewModel.GoToNextPage();
+        private async void NextButton_Click(
+            object sender,
+            RoutedEventArgs e)
+            => await _viewModel.GoToNextPageAsync();
 
         private void HistoryListView_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
@@ -152,9 +156,11 @@ namespace LoginAppFramework
             }
         }
 
-        private void ClearFiltersButton_Click(object sender, RoutedEventArgs e)
+        private async void ClearFiltersButton_Click(
+            object sender,
+            RoutedEventArgs e)
         {
-            _viewModel.ClearFilters();
+            await _viewModel.ClearFiltersAsync();
             DateFilterCalendar.DisplayDate = DateTime.Today;
         }
 
