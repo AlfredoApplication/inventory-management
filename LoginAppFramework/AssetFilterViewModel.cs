@@ -11,6 +11,7 @@ namespace LoginAppFramework
         public event PropertyChangedEventHandler PropertyChanged;
         public Action FilterChanged { get; set; }
         private string _searchText;
+        private bool _suppressFilterChanged;
 
         // --- NEW PROPERTY FOR THE FILTER ---
         private bool _showOnlyUncategorized;
@@ -18,7 +19,15 @@ namespace LoginAppFramework
         public string SearchText
         {
             get => _searchText;
-            set { _searchText = value; OnPropertyChanged(nameof(SearchText)); FilterChanged?.Invoke(); }
+            set
+            {
+                value ??= string.Empty;
+                if (_searchText == value) return;
+
+                _searchText = value;
+                OnPropertyChanged(nameof(SearchText));
+                NotifyFilterChanged();
+            }
         }
 
         // --- NEW PUBLIC PROPERTY WITH NOTIFICATION ---
@@ -31,7 +40,7 @@ namespace LoginAppFramework
                 {
                     _showOnlyUncategorized = value;
                     OnPropertyChanged(nameof(ShowOnlyUncategorized));
-                    FilterChanged?.Invoke();
+                    NotifyFilterChanged();
                 }
             }
         }
@@ -59,11 +68,11 @@ namespace LoginAppFramework
                 .Where(s => s != "Arxivdə")
                 .OrderBy(s => s);
             StatusOptions = new ObservableCollection<FilterOption<string>>(statuses.Select(s => new FilterOption<string> { Value = s, DisplayName = s }));
-            foreach (var option in StatusOptions) { option.PropertyChanged += (s, e) => FilterChanged?.Invoke(); }
+            foreach (var option in StatusOptions) { option.PropertyChanged += (s, e) => NotifyFilterChanged(); }
 
             var departments = AppData.GetWorkerDepartments().OrderBy(d => d);
             DepartmentOptions = new ObservableCollection<FilterOption<string>>(departments.Select(d => new FilterOption<string> { Value = d, DisplayName = d }));
-            foreach (var option in DepartmentOptions) { option.PropertyChanged += (s, e) => FilterChanged?.Invoke(); }
+            foreach (var option in DepartmentOptions) { option.PropertyChanged += (s, e) => NotifyFilterChanged(); }
 
             // Initialize column filters dictionary
             ColumnFilters = new Dictionary<string, ColumnFilterViewModel>();
@@ -72,7 +81,7 @@ namespace LoginAppFramework
         private CategoryFilterNodeViewModel BuildCategoryNode(DeviceCategory category, CategoryFilterNodeViewModel parent)
         {
             var node = new CategoryFilterNodeViewModel(category.Name, parent);
-            node.FilterChanged += () => FilterChanged?.Invoke();
+            node.FilterChanged += () => NotifyFilterChanged();
 
             foreach (var subCategory in category.Subcategories)
             {
@@ -118,21 +127,52 @@ namespace LoginAppFramework
 
         public void Clear()
         {
-            SearchText = string.Empty;
-            PurchaseDateStart = null;
-            PurchaseDateEnd = null;
-            ShowOnlyUncategorized = false; // Reset the new filter
-            foreach (var node in CategoryTree) { node.IsChecked = false; }
-            foreach (var option in StatusOptions) { option.IsChecked = false; }
-            foreach (var option in DepartmentOptions) { option.IsChecked = false; }
-
-            // Clear column-specific filters
-            foreach (var columnFilter in ColumnFilters.Values)
+            RunBatchUpdate(() =>
             {
-                columnFilter.SelectAll();
+                SearchText = string.Empty;
+                PurchaseDateStart = null;
+                PurchaseDateEnd = null;
+                ShowOnlyUncategorized = false;
+
+                foreach (var node in CategoryTree)
+                    node.IsChecked = false;
+
+                foreach (var option in StatusOptions)
+                    option.IsChecked = false;
+
+                foreach (var option in DepartmentOptions)
+                    option.IsChecked = false;
+
+                foreach (var columnFilter in ColumnFilters.Values)
+                    columnFilter.SelectAll();
+            });
+        }
+
+        public void RunBatchUpdate(Action update)
+        {
+            if (update == null)
+                return;
+
+            bool wasSuppressed = _suppressFilterChanged;
+            _suppressFilterChanged = true;
+
+            try
+            {
+                update();
+            }
+            finally
+            {
+                _suppressFilterChanged = wasSuppressed;
             }
 
-            FilterChanged?.Invoke();
+            if (!wasSuppressed)
+                FilterChanged?.Invoke();
+        }
+
+        private void NotifyFilterChanged()
+        {
+            if (!_suppressFilterChanged)
+                FilterChanged?.Invoke();
         }
 
         protected void OnPropertyChanged(string propertyName) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
