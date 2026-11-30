@@ -22,6 +22,7 @@ namespace LoginAppFramework
         private int? _assetIdToSelectOnLoad;
         private readonly DispatcherTimer _selectionTimer;
         private bool _suppressSelectionChange;
+        private long _lastDataRevision = -1;
 
         public AssetWindow()
         {
@@ -56,6 +57,7 @@ namespace LoginAppFramework
             {
                 _viewModel.Refresh();
                 InitializeColumnFilters();
+                _lastDataRevision = AppData.Revision;
 
                 if (_assetIdToSelectOnLoad.HasValue)
                 {
@@ -87,20 +89,36 @@ namespace LoginAppFramework
             }
         }
 
-        public Task RefreshForNavigationAsync()
+        public async Task RefreshForNavigationAsync()
         {
-            int? selectedAssetId = _selectedAssetVM?.Asset.Id;
+            if (_lastDataRevision == AppData.Revision)
+            {
+                ApplyRoleBasedPermissions();
+                return;
+            }
 
-            _viewModel.RefreshPreservingFilters();
-            InitializeColumnFilters();
+            LoadingOverlay.Visibility = Visibility.Visible;
+            await Task.Delay(1);
 
-            if (selectedAssetId.HasValue)
-                SelectAssetById(selectedAssetId.Value);
-            else
-                UpdateDetailView();
+            try
+            {
+                int? selectedAssetId = _selectedAssetVM?.Asset.Id;
 
-            ApplyRoleBasedPermissions();
-            return Task.CompletedTask;
+                _viewModel.RefreshPreservingFilters();
+                InitializeColumnFilters();
+                _lastDataRevision = AppData.Revision;
+
+                if (selectedAssetId.HasValue)
+                    SelectAssetById(selectedAssetId.Value);
+                else
+                    UpdateDetailView();
+
+                ApplyRoleBasedPermissions();
+            }
+            finally
+            {
+                LoadingOverlay.Visibility = Visibility.Collapsed;
+            }
         }
 
         #region Action Buttons (QR, Import, Export)
