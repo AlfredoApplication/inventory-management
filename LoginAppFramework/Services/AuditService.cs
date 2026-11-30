@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace LoginAppFramework
 {
@@ -9,6 +10,7 @@ namespace LoginAppFramework
         List<AssetLog> GetAssetLogs();
         List<AssignmentHistoryEntry> GetAssignmentHistory();
         HashSet<string> GetCurrentAssetCodes();
+        Task<AuditHistoryPage> GetHistoryPageAsync(AuditHistoryQuery query);
         AuditRestoreResult RestoreDeletedAsset(AssetLog log);
     }
 
@@ -27,6 +29,76 @@ namespace LoginAppFramework
 
         public HashSet<string> GetCurrentAssetCodes()
             => DataAccess.GetExistingAssetCodes();
+
+        public async Task<AuditHistoryPage> GetHistoryPageAsync(
+            AuditHistoryQuery query)
+        {
+            var page =
+                await DataAccess.GetAuditHistoryPageAsync(query);
+
+            var entries = page.Rows
+                .Select(ToViewModel)
+                .ToList();
+
+            return new AuditHistoryPage
+            {
+                TotalCount = page.TotalCount,
+                Page = page.Page,
+                PageSize = page.PageSize,
+                Entries = entries
+            };
+        }
+
+        private static HistoryLogViewModel ToViewModel(
+            AuditHistoryRow row)
+        {
+            if (row.IsAssignment)
+            {
+                var assignment = new AssignmentHistoryEntry
+                {
+                    Id = row.SourceId,
+                    AssetId = row.AssetId ?? 0,
+                    Action = (AssignmentAction)
+                        row.AssignmentActionValue.GetValueOrDefault(),
+                    FromWorkerName = row.FromWorkerName,
+                    ToWorkerName = row.ToWorkerName,
+                    ChangedBy = row.ChangedBy,
+                    ChangeDate = row.Timestamp,
+                    Asset = new Asset
+                    {
+                        Id = row.AssetId ?? 0,
+                        VesaitinKodu = row.AssetCode,
+                        VesaitinAdi = row.AssetName
+                    }
+                };
+
+                return new HistoryLogViewModel(
+                    assignment,
+                    row.AssetName ?? row.AssetCode ?? "Vəsait");
+            }
+
+            var log = new AssetLog
+            {
+                Id = row.SourceId,
+                VesaitinKodu = row.AssetCode,
+                VesaitinAdi = row.AssetName,
+                ITAvadanliqlarininSeriyaNomresi = row.SerialNumber,
+                Kateqoriya = row.Category,
+                TehkimOlunanEmekdas = row.AssignedWorker,
+                Vezifesi = row.Position,
+                BolmeShobeDepartment = row.Department,
+                YerleshmeYeri = row.Location,
+                Erazi = row.Area,
+                status = row.Status,
+                ChangeDate = row.Timestamp,
+                ChangeDetails = row.ChangeDetails,
+                ChangedBy = row.ChangedBy
+            };
+
+            return new HistoryLogViewModel(
+                log,
+                row.CanRestore);
+        }
 
         public AuditRestoreResult RestoreDeletedAsset(AssetLog log)
         {
