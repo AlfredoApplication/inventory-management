@@ -130,8 +130,6 @@ namespace LoginAppFramework
                         option.IsChecked = true;
                 }
             });
-
-            ApplyFilters();
         }
 
         public System.Threading.Tasks.Task<int> SynchronizeAsync()
@@ -148,9 +146,23 @@ namespace LoginAppFramework
 
         public void ClearFilters()
         {
-            StatusFilter = WorkerStatusFilter.Active;
-            Filters?.Clear();
-            ApplyFilters();
+            bool statusChanged =
+                _statusFilter != WorkerStatusFilter.Active;
+
+            _statusFilter = WorkerStatusFilter.Active;
+
+            if (statusChanged)
+            {
+                OnPropertyChanged(nameof(StatusFilter));
+                OnPropertyChanged(nameof(IsActiveFilterSelected));
+                OnPropertyChanged(nameof(IsInactiveFilterSelected));
+                OnPropertyChanged(nameof(IsAllFilterSelected));
+            }
+
+            if (Filters != null)
+                Filters.Clear();
+            else
+                ApplyFilters();
         }
 
         private void ApplyFilters()
