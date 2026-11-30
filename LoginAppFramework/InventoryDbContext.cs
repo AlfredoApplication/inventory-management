@@ -88,6 +88,7 @@ namespace LoginAppFramework
             modelBuilder.Entity<CategoryCustomField>(e => e.ToTable("L_CategoryCustomFields"));
             modelBuilder.Entity<AlertRule>(e => e.ToTable("L_AlertRules"));
             modelBuilder.Entity<UnifiedHistoryEntry>().HasNoKey();
+            modelBuilder.Entity<AuditHistoryRow>().HasNoKey();
         }
     }
 }
