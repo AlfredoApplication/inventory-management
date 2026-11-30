@@ -105,7 +105,7 @@ namespace LoginAppFramework
             object sender,
             SelectionChangedEventArgs e)
         {
-            if (!IsLoaded)
+            if (!IsLoaded || _suppressFilterEvents)
                 return;
 
             ApplyFilters();
@@ -115,7 +115,7 @@ namespace LoginAppFramework
             object sender,
             EventArgs e)
         {
-            if (!IsLoaded)
+            if (!IsLoaded || _suppressFilterEvents)
                 return;
 
             ApplyFilters();
