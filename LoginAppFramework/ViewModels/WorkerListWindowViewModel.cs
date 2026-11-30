@@ -29,8 +29,8 @@ namespace LoginAppFramework
             _workerService = workerService ?? AppServices.Workers;
         }
 
-        public ObservableCollection<WorkerViewModel> VisibleWorkers { get; } = new();
-        public ObservableCollection<string> ActiveFilterTags { get; } = new();
+        public RangeObservableCollection<WorkerViewModel> VisibleWorkers { get; } = new();
+        public RangeObservableCollection<string> ActiveFilterTags { get; } = new();
 
         public WorkerFilterViewModel Filters
         {
@@ -184,9 +184,7 @@ namespace LoginAppFramework
 
             var results = filtered.ToList();
 
-            VisibleWorkers.Clear();
-            foreach (var worker in results)
-                VisibleWorkers.Add(worker);
+            VisibleWorkers.ReplaceAll(results);
 
             Filters.UpdateFinancialSummary(results);
             RebuildActiveFilterTags();
@@ -196,17 +194,18 @@ namespace LoginAppFramework
 
         private void RebuildActiveFilterTags()
         {
-            ActiveFilterTags.Clear();
-
-            ActiveFilterTags.Add(StatusFilter switch
+            var tags = new List<string>
             {
-                WorkerStatusFilter.Active => "Status: Aktiv",
-                WorkerStatusFilter.Inactive => "Status: Qeyri-aktiv",
-                _ => "Status: Hamısı"
-            });
+                StatusFilter switch
+                {
+                    WorkerStatusFilter.Active => "Status: Aktiv",
+                    WorkerStatusFilter.Inactive => "Status: Qeyri-aktiv",
+                    _ => "Status: Hamısı"
+                }
+            };
 
             if (!string.IsNullOrWhiteSpace(Filters?.SearchText))
-                ActiveFilterTags.Add($"Axtarış: '{Filters.SearchText}'");
+                tags.Add($"Axtarış: '{Filters.SearchText}'");
 
             var departments = Filters?.DepartmentOptions
                 .Where(o => o.IsChecked)
@@ -214,7 +213,9 @@ namespace LoginAppFramework
                 .ToList() ?? new List<string>();
 
             if (departments.Count > 0)
-                ActiveFilterTags.Add($"Departament: {string.Join(", ", departments)}");
+                tags.Add($"Departament: {string.Join(", ", departments)}");
+
+            ActiveFilterTags.ReplaceAll(tags);
         }
 
         private void OnPropertyChanged([CallerMemberName] string propertyName = null)
