@@ -37,6 +37,9 @@ namespace LoginAppFramework
         private DashboardPeriod _selectedPeriod =
             DashboardPeriod.All;
 
+        private DashboardPeriod? _lastRenderedPeriod;
+        private long _lastRenderedRevision = -1;
+
         public DashboardPage()
         {
             InitializeComponent();
@@ -83,7 +86,7 @@ namespace LoginAppFramework
                 });
 
                 _lastDataRevision = AppData.Revision;
-                AlertService.Refresh(_allAssets);
+                AlertService.RefreshIfNeeded(_allAssets, _lastDataRevision);
                 ApplyDashboardPeriod();
                 UpdateAlertSummary();
                 ApplyResponsiveDashboardLayout();
@@ -131,6 +134,12 @@ namespace LoginAppFramework
                 return;
             }
 
+            if (_lastRenderedRevision == _lastDataRevision &&
+                _lastRenderedPeriod == _selectedPeriod)
+            {
+                return;
+            }
+
             DateTime today = DateTime.Today;
 
             var filtered = _selectedPeriod switch
@@ -156,6 +165,9 @@ namespace LoginAppFramework
             _viewModel.LoadAllData(
                 _dashboardAssets,
                 _allWorkers);
+
+            _lastRenderedRevision = _lastDataRevision;
+            _lastRenderedPeriod = _selectedPeriod;
 
             if (DashboardPeriodSummaryText != null)
             {
