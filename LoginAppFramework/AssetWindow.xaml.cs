@@ -21,23 +21,7 @@ namespace LoginAppFramework
         private AssetCheckableViewModel _selectedAssetVM;
         private int? _assetIdToSelectOnLoad;
         private readonly DispatcherTimer _selectionTimer;
-        private DataGridPersonalizationController _gridPersonalization;
         private bool _suppressSelectionChange;
-
-        private static readonly IReadOnlyDictionary<string, string> AssetColumnLabels =
-            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-            {
-                ["VesaitinKodu"] = "Vəsaitin Kodu",
-                ["VesaitinAdi"] = "Vəsaitin Adı",
-                ["ITAvadanliqlarininSeriyaNomresi"] = "Seriya Nömrəsi",
-                ["Kateqoriya"] = "Kateqoriya",
-                ["Status"] = "Status",
-                ["Worker.per_adiper_soyadi"] = "Təhkim Olunan Əməkdaş",
-                ["Worker.pgk_gorev_adi"] = "Vəzifəsi",
-                ["Worker.pdp_adi"] = "Bölmə/Şöbə/Departament",
-                ["YerleshmeYeri"] = "Yerləşmə Yeri",
-                ["Erazi"] = "Ərazi"
-            };
 
         public AssetWindow()
         {
@@ -49,7 +33,6 @@ namespace LoginAppFramework
             _assetIdToSelectOnLoad = null;
             _selectionTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
             _selectionTimer.Tick += SelectionTimer_Tick;
-            InitializeGridPersonalization();
         }
 
         public AssetWindow(int assetIdToSelect = -1)
@@ -63,15 +46,6 @@ namespace LoginAppFramework
             _selectionTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
             _selectionTimer.Tick += SelectionTimer_Tick;
             InitializeGridPersonalization();
-        }
-
-        private void InitializeGridPersonalization()
-        {
-            _gridPersonalization = new DataGridPersonalizationController(
-                AssetsDataGrid,
-                ColumnsButton,
-                "assets-grid",
-                AssetColumnLabels);
         }
 
         private async void Window_Loaded(object _, RoutedEventArgs e)
