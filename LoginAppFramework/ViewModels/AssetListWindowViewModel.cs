@@ -95,8 +95,11 @@ namespace LoginAppFramework
 
             Filters = new AssetFilterViewModel();
             BuildColumnFilters();
-            filterState?.Restore(Filters);
-            ApplyFilters();
+
+            if (filterState != null)
+                filterState.Restore(Filters);
+            else
+                ApplyFilters();
 
             OnPropertyChanged(nameof(AllAssets));
             OnPropertyChanged(nameof(Workers));
